@@ -11,10 +11,10 @@
 
 | Repo | Branch | HEAD | Remote |
 |------|--------|------|--------|
-| Root `CURSOR-VOID/` | `main` | `4913c22` | `origin` → `Tilo-Syntiv/CURSOR-VOID` (`main` = local = remote) |
-| `void-src/` | `phase/00-cursor-void` | `19e275c` (+ local nested AGENTS) | `syntiv` → `Tilo-Syntiv/void`; push after next commit |
+| Root `CURSOR-VOID/` | `main` | `d6e39d7` | `origin` → `Tilo-Syntiv/CURSOR-VOID` |
+| `void-src/` | `phase/00-cursor-void` | `a8e628b` | `syntiv` → `Tilo-Syntiv/void` |
 
-**2026-12-21:** liveSmoke 5/5; debug push `4913c22` / `19e275c`. Router **97/97**.
+**2026-12-21:** liveSmoke 5/5; pushes `4913c22`→`d6e39d7`, `19e275c`→`a8e628b`. Router **97/97**.
 
 ---
 
