@@ -11,10 +11,10 @@
 
 | Repo | Branch | HEAD | Remote |
 |------|--------|------|--------|
-| Root `CURSOR-VOID/` | `main` | `c255b33` | `origin` → `Tilo-Syntiv/CURSOR-VOID` (`main` = local = remote) |
-| `void-src/` | `phase/00-cursor-void` | `7014feb` | `syntiv` → `Tilo-Syntiv/void` (fork); `origin` stays `voideditor/void` (read-only) |
+| Root `CURSOR-VOID/` | `main` | `4913c22` | `origin` → `Tilo-Syntiv/CURSOR-VOID` (`main` = local = remote) |
+| `void-src/` | `phase/00-cursor-void` | `19e275c` (+ local nested AGENTS) | `syntiv` → `Tilo-Syntiv/void`; push after next commit |
 
-**2026-12-21:** `gh auth switch -u Tilo-Syntiv` (active); `git push -u origin main` OK (`c255b33`); `git push syntiv phase/00-cursor-void` OK (`7014feb`). Router **97/97**.
+**2026-12-21:** liveSmoke 5/5; debug push `4913c22` / `19e275c`. Router **97/97**.
 
 ---
 
@@ -22,7 +22,7 @@
 
 ### Exact next step
 
-**PLAN §8:** nested `AGENTS.md` walk + relabel settings **User rules** (`aiInstructions`); @-mention rules (Phase 1 item 6 partial). Optional: wire agent **edit tool** sends to Qwen (`edit` route). Owner one-time: paste Cursor user rules into **User rules** (drop `/add-plugin figma` per PLAN §10).
+**PLAN §8:** @-mention rules (item 6); commit **nested `AGENTS.md`** + **User rules** label (local in `void-src`). Owner one-time: paste Cursor user rules into Settings → **User rules** (omit `/add-plugin` lines). Optional: agent edit-tool path → Qwen `edit` route.
 
 `modelRoutingService` is wired for **Chat/Agent, Apply, Cmd+K, SCM**.
 
@@ -48,8 +48,9 @@ Root may show untracked `.cursor/rules`, `.cursor/skills`, `scripts/` from propa
 | `modelRoutingService` | [x] Chat, Apply, Cmd+K, SCM |
 | `tests/liveSmoke.ts` | [x] 5/5 (`docs/liveSmoke-output.txt`) |
 | Keybinds Ctrl+I / L / E | [x] (push with **debug** commit) |
-| Nested `AGENTS.md` | In progress |
-| User rules field (label + copy) | Pending |
+| Nested `AGENTS.md` | [x] local (`rulesService` walk + context filter) |
+| User rules field (label) | [x] local (storage still `aiInstructions`) |
+| @-mention rules | Pending |
 
 ---
 
