@@ -1,6 +1,6 @@
 # Handoff — Cursor Void
 
-**Updated:** 2026-12-21 (evening, handoff — new chat)  
+**Updated:** 2026-12-21 (GitHub auth fixed; modelRouting wired for Apply/Cmd+K/SCM)  
 **Plan (only roadmap):** `docs/PLAN.md`  
 **Workspace:** `C:\Users\lazar\Downloads\Github\CURSOR-VOID`
 
@@ -8,72 +8,60 @@
 
 ## Commits (landed)
 
-| Repo | Branch | Commit | Notes |
-|------|--------|--------|--------|
-| `void-src/` | `phase/00-cursor-void` | `4a43ae0` | Phase 1: `usageService`, panel, budget gate, rules/MCP/reasoning_details, ignore on tools |
-| Root `CURSOR-VOID/` | `main` | (after push) | HANDOFF, `.cursor` void gate rules, `void-src` gitlink |
+| Repo | Branch | HEAD | Remote |
+|------|--------|------|--------|
+| Root `CURSOR-VOID/` | `main` | see `git log -1` | `origin` → `Tilo-Syntiv/CURSOR-VOID` |
+| `void-src/` | `phase/00-cursor-void` | `74f18e3` | `syntiv` → `Tilo-Syntiv/void` (fork); `origin` stays `voideditor/void` (read-only) |
 
-Phase 1 usage + config work committed locally (see commits table); root push updates `void-src` gitlink.
-
----
-
-## Where you are now
-
-### Phase 0 gate — **closed**
-
-### Phase 1 — in progress (`docs/PLAN.md` §8)
-
-**Gate before heavy OpenRouter:** `usageService` + usage panel (**Ctrl+Alt+U**), strict **$50** ceiling + 80% alert.
+**2026-12-21:** `gh auth switch -u Tilo-Syntiv`; root `main` pushed; fork `Tilo-Syntiv/void` created; `phase/00-cursor-void` pushed to `syntiv`.
 
 ---
 
 ## Agent continuation — **start next chat here**
 
-### Done this session (local, uncommitted)
-
-| Area | Notes |
-|------|--------|
-| **reasoning_details** | Stream/store on OpenRouter; replay via `convertToLLMMessageService` + `chatThreadService` |
-| **rulesService** §7.3 1–6 | YAML frontmatter, `fetch_rules`, agent-selectable catalog |
-| **cursorIgnore** | `.cursorignore` on all path tools + search filter (`toolsService.ts`) |
-| **MCP / OpenRouter send** | Prior session + `buildRequestBody`, client options (see void-src) |
-| **Cursor config** | Copied `SITE` rules/skills; added `step-gate.mdc`, `git-manual-closeout.mdc`, `cursor-void-skills-and-verify.mdc`, `cursor-void-verify` skill |
-| **Owner shorthand** | **debug** → `debug` skill → step gate (two passes → commit/merge/push); removed `root-cause-debug` from personal store |
-| **usageService + panel** | SQLite log, `/api/v1/key` + `/api/v1/credits` poll, budget reserve/finalize on OpenRouter sends, **Ctrl+Alt+U**, status-bar `$(graph)` |
-
 ### Exact next step
 
-1. **`modelRoutingService`** — chat wired (budget + health + sticky); extend to Apply/Cmd+K/SCM; then **`tests/liveSmoke.ts`**; keybinds **Ctrl+I**, **Ctrl+L**, **Ctrl+E** (`docs/PLAN.md` §8 Step B #3–5).
+**PLAN §8:** `tests/liveSmoke.ts` (not run); keybinds **Ctrl+I / L / E**; optional agent **edit tool** → Qwen route (routing table already has `edit`).
 
-### Verify (every debug pass for this repo)
+`modelRoutingService` is wired for **Chat/Agent, Apply, Cmd+K, SCM** (`editCodeService.ts`, `voidSCMService.ts`, `chatThreadService.ts`).
+
+---
+
+## Where you are (PLAN)
+
+### Phase 0 — **closed**
+
+### Phase 1 — in progress (`docs/PLAN.md` §8)
+
+| Step | Status |
+|------|--------|
+| §7.3 defects (most) | [x] 2026-12-21 |
+| `usageService` + panel | [x] 2026-12-21 |
+| `modelRoutingService` | [x] Chat, Apply, Cmd+K, SCM |
+| `tests/liveSmoke.ts` | Not run |
+| Keybinds Ctrl+I / L / E | Pending |
+
+---
+
+## Verify (every debug pass)
 
 ```powershell
 cd C:\Users\lazar\Downloads\Github\CURSOR-VOID
 node --experimental-strip-types --test tests/modelRouting.test.ts
-# expect: 97 pass (Node 22.6+)
 ```
 
-Void gate docs: `.cursor/rules/cursor-void-skills-and-verify.mdc`, `.cursor/rules/step-gate.mdc`. Filter Hero `pnpm verify:*` skills are for SITE-style work only.
-
-### Uncommitted paths (summary)
-
-- **`void-src/`** submodule: LLM send, rules, tools, MCP, onboarding, `.tools` scripts, etc.
-- **Root:** `docs/HANDOFF.md`, `.cursor/` (rules + skills), `.cursorignore` (from MISC/SITE copy)
-
-### Owner actions
-
-- **`npm run watch`** on Node 20 in `void-src`; **Ctrl+R** Cursor Dev after electron-main/browser edits.
-- Last **debug** closeout: commit + push on `main` (root); `void-src` on `phase/00-cursor-void`.
+Expect **97 pass** (Node 22.6+).
 
 ---
 
-## Exact next steps (PLAN §8 Step B checklist)
+## void-src push (fork)
 
-1. **§7.3 defects** — [x] MCP, OpenRouter send, reasoning_details, rulesService, cursorIgnore on all tools (2026-12-21). Remaining: nested `AGENTS.md`, user-rules settings field.
-2. **`usageService`** + panel — [x] (2026-12-21)
-3. **`modelRoutingService`** — in progress (chat path done locally)
-4. **`tests/liveSmoke.ts`**
-5. Keybinds **Ctrl+I**, **Ctrl+L**, **Ctrl+E**
+```powershell
+cd C:\Users\lazar\Downloads\Github\CURSOR-VOID\void-src
+git push syntiv phase/00-cursor-void
+```
+
+Do **not** force-push `voideditor/void`. See `.cursor/rules/step-gate.mdc` **Deferred checks** if upstream push is deferred.
 
 ---
 
@@ -81,13 +69,8 @@ Void gate docs: `.cursor/rules/cursor-void-skills-and-verify.mdc`, `.cursor/rule
 
 | Shorthand | Meaning |
 |-----------|---------|
-| **next** | Next step in this file / `docs/PLAN.md` §8 |
-| **debug** | `debug` skill → `.cursor/rules/step-gate.mdc` → `project-step-gate` (not the next PLAN task) |
-| **Context ≥70%** | Update this section + `%TEMP%\cursor-void-phase1-continuation-prompt.txt`; `new-agent-chat` with `link ok` |
-
-**Always read:** `docs/PLAN.md`, `docs/HANDOFF.md` (this section), `void-src/AGENTS.md`, `%USERPROFILE%\.cursor\rules\global-core.mdc`.
-
-**Router tests:** Node 22+ from repo root, 97 pass.
+| **next** | PLAN §8: live smoke, keybinds |
+| **debug** | `debug` skill → `step-gate.mdc` → two passes → commit → push |
 
 ---
 
@@ -99,7 +82,7 @@ $env:PATH = "$PWD\.tools\node-v20.18.2-win-x64;$env:PATH"
 npm run watch
 ```
 
-Router tests use **system Node 22+**, not portable 20.
+Router tests: **system Node 22+**, not portable 20.
 
 ---
 
@@ -108,3 +91,5 @@ Router tests use **system Node 22+**, not portable 20.
 | Pass | Result |
 |------|--------|
 | Phase 0 | Build, smoke, Spectre, compile 0 errors |
+| Debug 2026-12-21 | Router 97/97; push 403 → fixed Tilo-Syntiv |
+| Auth + wire 2026-12-21 | Push OK; router 97/97; Apply/Cmd+K/SCM wired |
