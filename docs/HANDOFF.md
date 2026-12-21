@@ -10,7 +10,7 @@
 
 | Repo | Branch | HEAD | Remote |
 |------|--------|------|--------|
-| Root `CURSOR-VOID/` | `main` | see `git log -1` | `origin` → `Tilo-Syntiv/CURSOR-VOID` |
+| Root `CURSOR-VOID/` | `main` | `6d1babf` | `origin` → `Tilo-Syntiv/CURSOR-VOID` |
 | `void-src/` | `phase/00-cursor-void` | `74f18e3` | `syntiv` → `Tilo-Syntiv/void` (fork); `origin` stays `voideditor/void` (read-only) |
 
 **2026-12-21:** `gh auth switch -u Tilo-Syntiv`; root `main` pushed; fork `Tilo-Syntiv/void` created; `phase/00-cursor-void` pushed to `syntiv`.
