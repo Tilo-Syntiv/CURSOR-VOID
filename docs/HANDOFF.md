@@ -1,8 +1,9 @@
 # Handoff — Cursor Void
 
-**Updated:** 2026-12-21 (GitHub auth fixed; modelRouting wired for Apply/Cmd+K/SCM)  
+**Updated:** 2026-12-21 (liveSmoke 5/5; keybinds ready to land on **debug** push)  
 **Plan (only roadmap):** `docs/PLAN.md`  
-**Workspace:** `C:\Users\lazar\Downloads\Github\CURSOR-VOID`
+**Workspace:** `C:\Users\lazar\Downloads\Github\CURSOR-VOID`  
+**Prior transcript:** `C:\Users\lazar\.cursor\hooks\state\transcripts\28dc105c-b74e-4fe3-bc39-0a3c228242c3.jsonl`
 
 ---
 
@@ -10,10 +11,10 @@
 
 | Repo | Branch | HEAD | Remote |
 |------|--------|------|--------|
-| Root `CURSOR-VOID/` | `main` | `27aacce` | `origin` → `Tilo-Syntiv/CURSOR-VOID` |
+| Root `CURSOR-VOID/` | `main` | `c255b33` | `origin` → `Tilo-Syntiv/CURSOR-VOID` (`main` = local = remote) |
 | `void-src/` | `phase/00-cursor-void` | `7014feb` | `syntiv` → `Tilo-Syntiv/void` (fork); `origin` stays `voideditor/void` (read-only) |
 
-**2026-12-21:** `gh auth switch -u Tilo-Syntiv`; root `main` pushed; fork `Tilo-Syntiv/void` created; `phase/00-cursor-void` pushed to `syntiv`.
+**2026-12-21:** `gh auth switch -u Tilo-Syntiv` (active); `git push -u origin main` OK (`c255b33`); `git push syntiv phase/00-cursor-void` OK (`7014feb`). Router **97/97**.
 
 ---
 
@@ -21,9 +22,16 @@
 
 ### Exact next step
 
-**PLAN §8:** `tests/liveSmoke.ts` (not run); keybinds **Ctrl+I / L / E**; optional agent **edit tool** → Qwen route (routing table already has `edit`).
+**PLAN §8:** nested `AGENTS.md` walk + relabel settings **User rules** (`aiInstructions`); @-mention rules (Phase 1 item 6 partial). Optional: wire agent **edit tool** sends to Qwen (`edit` route). Owner one-time: paste Cursor user rules into **User rules** (drop `/add-plugin figma` per PLAN §10).
 
-`modelRoutingService` is wired for **Chat/Agent, Apply, Cmd+K, SCM** (`editCodeService.ts`, `voidSCMService.ts`, `chatThreadService.ts`).
+`modelRoutingService` is wired for **Chat/Agent, Apply, Cmd+K, SCM**.
+
+**Done:** liveSmoke **5/5** → `docs/liveSmoke-output.txt`; Appendix A keybinds (local until pushed).  
+**Do not redo** auth/routing/liveSmoke unless regression.
+
+**Failing tests:** router **97 pass**; liveSmoke **5/5** (owner key, 2026-12-21).
+
+Root may show untracked `.cursor/rules`, `.cursor/skills`, `scripts/` from propagate — ignore unless owner commits.
 
 ---
 
@@ -38,8 +46,10 @@
 | §7.3 defects (most) | [x] 2026-12-21 |
 | `usageService` + panel | [x] 2026-12-21 |
 | `modelRoutingService` | [x] Chat, Apply, Cmd+K, SCM |
-| `tests/liveSmoke.ts` | Not run |
-| Keybinds Ctrl+I / L / E | Pending |
+| `tests/liveSmoke.ts` | [x] 5/5 (`docs/liveSmoke-output.txt`) |
+| Keybinds Ctrl+I / L / E | [x] (push with **debug** commit) |
+| Nested `AGENTS.md` | In progress |
+| User rules field (label + copy) | Pending |
 
 ---
 
@@ -69,7 +79,7 @@ Do **not** force-push `voideditor/void`. See `.cursor/rules/step-gate.mdc` **Def
 
 | Shorthand | Meaning |
 |-----------|---------|
-| **next** | PLAN §8: live smoke, keybinds |
+| **next** | nested AGENTS + user-rules UI; @-mention rules |
 | **debug** | `debug` skill → `step-gate.mdc` → two passes → commit → push |
 
 ---
@@ -94,3 +104,7 @@ Router tests: **system Node 22+**, not portable 20.
 | Debug 2026-12-21 | Router 97/97; push 403 → fixed Tilo-Syntiv |
 | Auth + wire 2026-12-21 | Push OK; router 97/97; Apply/Cmd+K/SCM wired |
 | Debug 2026-12-21 (gate) | Router 97/97 ×2; HANDOFF SHA fix; orphan import removed |
+| Auth verify 2026-12-21 | `Tilo-Syntiv` active; pushes up-to-date; router 97/97 |
+| Compaction 2026-12-21 | HANDOFF refreshed; router 97/97; next = liveSmoke + keybinds |
+| §8 keybinds 2026-12-21 | Ctrl+I/L/E + Shift+L; router 97/97; liveSmoke deferred (no key) |
+| Debug 2026-12-21 | liveSmoke 5/5; router 97/97 ×2; keybinds + output committed |

@@ -1,0 +1,14 @@
+
+Cursor-Void live smoke test
+PASS  agent (Ember)
+      model=meta/muse-ember-1.1 provider=Google effort=medium tokens in/out/reasoning=15/149/139 cost=$0.0000532
+PASS  ask (Ember)
+      model=meta/muse-ember-1.1 provider=Google effort=low tokens in/out/reasoning=20/122/112 cost=$0.0000441
+PASS  edit (Qwen)
+      model=qwen/qwen3-coder-30b-a3b-instruct provider=Amazon Bedrock effort=- tokens in/out/reasoning=39/11/0 cost=$0.00001245
+PASS  deepFixer turn 1 (Helium, forced tool call)
+      model=google/gemini-helium provider=Google effort=low tokens in/out/reasoning=91/46/31 cost=$0.0004815
+PASS  deepFixer turn 2 (Helium, reasoning_details replayed)
+      model=google/gemini-helium provider=Google effort=low tokens in/out/reasoning=158/23/17 cost=$0.0004095 replayed_reasoning_details=1
+
+5/5 passed
