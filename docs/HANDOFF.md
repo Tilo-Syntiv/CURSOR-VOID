@@ -43,7 +43,7 @@ Phase 1 usage + config work committed locally (see commits table); root push upd
 
 ### Exact next step
 
-1. **`modelRoutingService`** wire into every LLM call (budget from `IUsageService`); **`tests/liveSmoke.ts`**; keybinds **Ctrl+I**, **Ctrl+L**, **Ctrl+E** (`docs/PLAN.md` §8 Step B #3–5).
+1. **`modelRoutingService`** — chat wired (budget + health + sticky); extend to Apply/Cmd+K/SCM; then **`tests/liveSmoke.ts`**; keybinds **Ctrl+I**, **Ctrl+L**, **Ctrl+E** (`docs/PLAN.md` §8 Step B #3–5).
 
 ### Verify (every debug pass for this repo)
 
@@ -71,7 +71,7 @@ Void gate docs: `.cursor/rules/cursor-void-skills-and-verify.mdc`, `.cursor/rule
 
 1. **§7.3 defects** — [x] MCP, OpenRouter send, reasoning_details, rulesService, cursorIgnore on all tools (2026-12-21). Remaining: nested `AGENTS.md`, user-rules settings field.
 2. **`usageService`** + panel — [x] (2026-12-21)
-3. **`modelRoutingService`** ← **next**
+3. **`modelRoutingService`** — in progress (chat path done locally)
 4. **`tests/liveSmoke.ts`**
 5. Keybinds **Ctrl+I**, **Ctrl+L**, **Ctrl+E**
 

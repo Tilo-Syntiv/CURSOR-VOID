@@ -45,7 +45,9 @@ Editing the repo does **not** commit, merge, or push. See `git-manual-closeout.m
 
 ## Deferred checks
 
-<!-- Owner-only deferrals: check name, reason, date, which step may run it instead -->
+| Check | Reason | Date | Notes |
+|-------|--------|------|-------|
+| `void-src` `git push origin` | `origin` is `voideditor/void`; 403 for this account | 2026-12-21 | Submodule commit `4a43ae0` is local; gitlink on `CURSOR-VOID` `main` points at it. Point `void-src` `origin` at owner fork to push. |
 
 ## Filter Hero shop rules in this repo
 
