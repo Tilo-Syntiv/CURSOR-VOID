@@ -1,0 +1,32 @@
+---
+description: Universal agent baseline — secrets, verify, git gates, token discipline
+alwaysApply: true
+---
+
+# Global core
+
+## Work
+
+Do the named task end-to-end. Ask only before send, post, pay, buy, delete, push, merge, tag, key rotation, or installing something new. Commit only when the user asks.
+
+## Secrets & repos
+
+One workspace = one secret domain. Refer to secrets by **name only**; never print, log, or commit values. Before commit, leave `.env`, credentials, `voices/`, `models/`, `logs/` untracked. Do not add git remotes or copy another repo in. Project identity / never-install rules in the repo win over this file.
+
+## Verify & reviews
+
+Before calling app work done, open the `project-verify` skill (or the repo verify doc). Delegate heavy search to `repo-explorer`, checks to `verifier`, security to `security-auditor` subagents. Bugbot/security-review only when asked.
+
+## Token discipline
+
+Prefer grep/glob before full reads; line ranges on large files. One targeted test file unless the user wants the full suite. Quiet CLI flags. Terse replies — no preamble or recap unless asked. After two failed fixes for the same error, stop and ask.
+
+## Project-local rules
+
+Repo `AGENTS.md` and scoped `.cursor/rules/*.mdc` override details for that project. Bulk setup: MISC `scripts/propagate-all.ps1` or `/propagate-cursor-rules`.
+
+## End of every chat (mandatory)
+
+Before your **final message** in a thread, check **context usage %** (UI meter or system reminder). Report it in one line: `Context: ~N%`.
+- **≥70%** or a context warning: stop new work; write/update `docs/HANDOFF.md` (or project path); offer `new-agent-chat` with `link ok` before claiming the next chat is open.
+- **<70%** and handoff-worthy work remains: note % and whether the user should continue here or start a fresh chat next time.

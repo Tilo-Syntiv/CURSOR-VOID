@@ -1,0 +1,712 @@
+Cursor clone on Void: research and build plan
+Dec 20, 2026 · @TILO
+Summary and locked decisions
+Fork legacy Void (the VS Code 1.99 fork), keep its existing Tab, Cmd+K, chat, agent, checkpoints and MCP, then add Cursor’s 2026 layer on top: rules, skills, subagents, hooks, commands, plugins, permissions, sandbox, worktrees and the Plan/Ask/Debug modes. Legacy Void already covers about a fifth of Cursor’s surface (8 of 41 features, fully or partly). The rest is mostly config loaders, a richer agent loop and new UI panes in one folder, src/vs/workbench/contrib/void/.
+Decisions made on 2026-12-19 and 2026-12-20:
+Decision
+Choice
+Base repo
+Legacy Void (voideditor/void, branch legacy), VS Code 1.99.3, Electron 34.3.2
+Which Cursor to copy
+Today’s Cursor (now Grok Build) feature set, plus the classic Cmd+K inline edit it removed
+Cloud and team features
+Local equivalents (worktree agents, local review, local plugin folder)
+Your own Cursor setup
+Import it: rules, subagents, hooks, MCP servers, settings, and your skill folders
+Models
+Hard thinking (Plan and Debug modes): google/gemini-helium, the regular version (the :batch variant is submit-and-poll and can’t run live), 1M context, $1.50 / $7.50 per 1M tokens. Everyday brains (Agent loop, Ask, helper subagents, the fast alias): meta/muse-ember-1.1, 1M context, $0.07 / $0.35. All code writing (agent edits, Apply, Cmd+K, the coder subagent): qwen/qwen3-coder-30b-a3b-instruct, 262K context, $0.07 / $0.28. The agent’s edit tool takes a file and an instruction, and Qwen writes the actual code, so the brains models never write code themselves. Tab: local Ollama qwen2.5-coder
+Persona
+Jarvis persona from your Jarvis project
+App name
+Cursor, for personal use only (the real Cursor is now Grok Build)
+App identity on Windows
+Shows as Cursor, but its internal ids differ from the installed Cursor so both run side by side: application name cursor-void, data folder ~/.cursor-void and %APPDATA%\Cursor Void, URL scheme cursor-void://, terminal command cursor-void. Rules, skills, subagents, hooks and mcp.json stay shared in ~/.cursor/
+Jarvis persona
+Chat replies only. Code, comments, commit messages and PR text stay plain
+Platform
+Windows 11 x64 only; no macOS or Linux builds
+The clone reads Cursor’s own file formats (.cursor/rules/*.mdc, SKILL.md, hooks.json, mcp.json, permissions.json), so your existing setup works on day one with no conversion. The app is named Cursor, runs on Windows only, and uses the Jarvis persona in chat only.
+What changed: Void and Cursor both moved
+Both projects you named have changed shape in 2026, which is why the base is the legacy branch and the target is “Cursor as it is today”.
+Void. The main branch of voideditor/void is now a different product: an MIT-licensed Electron app for agent swarms, task boards, reviewer agents, copy-on-write worktrees and team-synced memories, built as a pnpm monorepo (apps/, packages/cow-worktree, supabase/). It is no longer a code editor. The voideditor.com site now advertises this swarm app. The VS Code-based editor lives on the legacy branch, last touched 2026-12-11 (a README update), and is still Apache-2.0 as a VS Code fork. Community continuations are listed in void-forks; the largest is CortexIDE, rebased onto VS Code 1.118.1 and last committed 2026-07-23.
+Cursor. SpaceX bought Anysphere, Cursor’s maker, for $60B in stock, and the deal closed on 2026-08-14 (daily.dev, Fast Company). Cursor has since been rebranded as Grok Build (American Bazaar), and docs.cursor.com now redirects to docs.grok.com/build. The product kept Cursor’s file formats (.cursor/ folders, .mdc rules, hooks.json) and added an Agents Window alongside the editor. It also dropped the Cmd+K inline edit: Cmd+K now sends the selection to the agent (Agent mode doc).
+For this plan, “Cursor” means the feature set documented at docs.grok.com/build as of 2026-12-19, plus classic Cmd+K.
+Legacy Void baseline
+Legacy Void’s AI layer is about 11,000 lines of TypeScript in src/vs/workbench/contrib/void/ (browser/ alone is 10,908 lines), on top of VS Code 1.99.3 and Electron 34.3.2, Void version 1.4.9. Everything below was confirmed by reading that folder on the legacy branch.
+Area
+What exists
+Where
+Providers
+16: Anthropic, OpenAI, OpenRouter, Ollama, LM Studio, vLLM, Gemini, Vertex, Azure, Bedrock, DeepSeek, Groq, Mistral, xAI, LiteLLM, any OpenAI-compatible
+common/voidSettingsTypes.ts, electron-main/llmMessage/
+Model routing
+One model per feature: Autocomplete, Chat, CtrlK, Apply
+voidSettingsService.ts
+Tab autocomplete
+Fill-in-the-middle completions
+browser/autocompleteService.ts (949 lines)
+Cmd+K quick edit
+Inline edit on a selection, streamed diff
+browser/quickEditActions.ts, react/src/quick-edit-tsx
+Apply
+Fast Apply (search/replace blocks) and Slow Apply (rewrite file), streamed red/green diffs
+browser/editCodeService.ts (2,465 lines)
+Chat modes
+normal, gather (read-only tools), agent (all tools)
+ChatMode in voidSettingsTypes.ts
+Agent tools
+read_file, ls_dir, get_dir_tree, search_pathnames_only, search_for_files, search_in_file, read_lint_errors, rewrite_file, edit_file, create_file_or_folder, delete_file_or_folder, run_command, run_persistent_command, open_persistent_terminal, kill_persistent_terminal
+common/prompt/prompts.ts, browser/toolsService.ts
+Approvals
+Auto-approve toggles per type: edits, terminal, MCP tools
+autoApprove in GlobalSettings
+Checkpoints
+A checkpoint before every LLM and user message, restorable
+browser/chatThreadService.ts (1,884 lines)
+MCP
+MCP client in the main process
+common/mcpService.ts, electron-main/mcpChannel.ts
+Rules
+One .voidrules file per workspace folder plus an aiInstructions setting
+browser/convertToLLMMessageService.ts
+Settings UI
+Providers, models, feature toggles, onboarding
+browser/voidSettingsPane.ts, react/src/void-settings-tsx
+Other
+Lint errors fed to the agent, SCM commit-message help, VS Code extension import, auto-update
+_markerCheckService.ts, voidSCMService.ts, extensionTransferService.ts
+The React + Tailwind UI is compiled into the workbench by Void’s own build step, and LLM calls run in the Electron main process to avoid CSP problems with local providers (codebase guide). Builds and packaging use void-builder.
+Feature parity map
+Of 41 Cursor features, legacy Void has 2 fully, 6 partly and lacks 33. Phase numbers refer to the roadmap below.
+Cursor feature
+In legacy Void
+Work needed
+Phase
+Tab: multi-line edits, jump-in-file, cross-file portal, snooze, per-language off
+ Partial 
+FIM exists; add next-edit prediction from recent edits, Tab-again jump, status-bar menu
+3
+Cmd+K inline edit (classic)
+ Exists 
+Keep; restyle prompt bar
+1
+Agent sidepanel, Ctrl+I / Ctrl+L
+ Partial 
+Rebind keys, agent layout toggle (Ctrl+E)
+1
+Modes: Agent, Ask, Plan, Debug, custom modes
+ Partial 
+Map gather to Ask; add Plan, Debug, skill-backed custom modes; Shift+Tab rotation
+2
+Checkpoints and restore
+ Exists 
+Keep; add Restore Checkpoint button styling
+1
+@-mentions: files, folders, terminals, chats, git diff, browser
+ Partial 
+Files and folders exist; add Terminals, Chats, Commit, Branch, Browser, rules
+2
+MCP via mcp.json, interpolation, OAuth, tool approval
+ Partial 
+Read .cursor/mcp.json and ~/.cursor/mcp.json, ${env:} interpolation, HTTP/SSE, per-tool allowlist
+1
+Project rules (.mdc, 4 apply types)
+ Missing 
+New rules loader with alwaysApply, globs, description, @-mention
+1
+User rules, AGENTS.md (root and nested)
+ Missing 
+Settings field plus AGENTS.md walker; replace .voidrules
+1
+Skills (SKILL.md, paths, disable-model-invocation, scripts)
+ Missing 
+New skills service, / menu, lazy loading for 1,800+ skills
+2
+Subagents (Explore, Browser, custom .md)
+ Missing 
+Task tool, isolated context, readonly and model fields, background runs
+2
+Hooks (21 events, command and prompt types)
+ Missing 
+Hook runner with JSON stdin/stdout, exit-code 2 deny, matcher, failClosed, loop_limit
+3
+Commands (.cursor/commands/*.md)
+ Missing 
+/ menu entries from markdown files
+2
+Run modes: Auto-review, Allowlist, Run Everything
+ Partial 
+Extend autoApprove into three modes; local classifier model
+3
+permissions.json (terminal and MCP allowlists, autoRun)
+ Missing 
+Loader, prefix matching, precedence over settings UI
+3
+Sandbox and sandbox.json
+ Missing 
+Windows: restricted-token or AppContainer runner; network allow/deny
+5
+.cursorignore and default ignore list
+ Missing 
+Hierarchical ignore applied to all tools and Tab
+1
+Worktrees and worktrees.json, /worktree, /best-of-n
+ Missing 
+git worktree manager, setup scripts, parallel agents
+4
+Queued messages and steering
+ Missing 
+Queue UI, Enter queues, Ctrl+Enter sends now
+2
+Side chats (/side, /btw)
+ Missing 
+Forked thread with hidden parent context
+4
+/goal long-running objective
+ Missing 
+Goal state plus loop until done
+4
+Built-in browser tool
+ Missing 
+Embedded Chromium view or Playwright MCP; screenshots, console, network
+4
+Canvases (React artifacts)
+ Missing 
+Webview that renders agent-built React
+5
+Agent Review and BUGBOT.md
+ Missing 
+Local /review over git diff, quick and deep
+4
+Plugins (.cursor-plugin, Agent Plugins standard)
+ Missing 
+Local plugins folder loader
+5
+Context ring and compaction
+ Missing 
+Token meter by category, auto-summarize, preCompact hook
+2
+Voice dictation (Ctrl+Shift+Space)
+ Missing 
+Whisper via Ollama or local model; mic button
+5
+Ask-questions tool, image input, web search tool
+ Missing 
+Add tools; images partly supported per model
+2
+Usage and spending panel: OpenRouter cost by model, mode and chat, budget alert
+ Missing 
+Local call log plus OpenRouter key and credit endpoints; see Usage and spending panel
+1
+Conversation search: Ctrl+Alt+K palette and an agent tool over past chats
+ Missing 
+Local full-text index of saved chats, exposed as a search tool
+2
+Auto model routing (Cursor’s Auto: Cost, Balance, Intelligence)
+ Missing 
+Not needed for v1: a settings table routes by feature and mode, and escalation covers hard fixes. Per-request automatic picking is an optional extra
+5, optional
+Command-line agent: Cursor’s CLI and terminal UI, cli-config.json, status line, vim mode
+ Missing 
+Headless agent command reusing the same services; /automate needs it
+4
+Image generation tool, saved to assets/
+ Missing 
+Tool that calls an image model through OpenRouter
+4
+Shared transcripts
+ Missing 
+Export a chat to Markdown or HTML
+4
+Design mode: annotate the running app (pick elements, mark areas, edit text and CSS, notes to the agent)
+ Missing 
+Overlay in the built-in browser that sends selector, styles and a screenshot to the agent
+5
+Projects: a coordinator agent that plans and delegates to many agents over weeks
+ Missing 
+Coordinator chat that starts worktree agents and keeps a project notes file
+5
+Voice chat: two-way spoken conversation with the agent
+ Missing 
+Reuse your Jarvis voice stack after dictation works
+5
+MCP one-click install links and MCP Apps
+ Missing 
+Deep-link handler that adds a server to mcp.json
+5
+Extension API: vscode.cursor.mcp.registerServer and plugin paths
+ Missing 
+Expose the same namespace so extensions can register MCP servers
+5
+Extension install cooldown (extensions.installCooldownHours)
+ Missing 
+Setting on the Open VSX gallery
+5
+Hosted git repos: /share, /new-repo, origin.cursor.com
+ Missing 
+Leave out; GitHub through gh covers it
+—
+Config files and folders spec
+The clone reads every file Cursor reads, at the same paths and with the same schemas. Because the app is also named Cursor, .cursor/ doubles as its own folder: rules, skills and hooks it creates land where Grok Build reads them too. Files only the clone should read, such as the Helium escalation files, go in .cursor-void/ (project or home folder), which the clone reads first and Grok Build ignores. Its install data also lives apart, in ~/.cursor-void. Compatibility folders .agents/, .claude/ and .codex/ are read too, as Cursor does.
+File or folder
+Scope
+Format
+Behaviour to copy
+.cursor/rules/**/*.mdc
+Project, nested folders allowed
+YAML frontmatter description, globs, alwaysApply + markdown
+Always (alwaysApply: true); auto-attach when a file matching globs is in context; agent-selected from description; manual via @rule-name. Plain .md in this folder is ignored
+User rules
+Global
+Plain text in Settings
+Added to every Agent chat
+AGENTS.md
+Project root and any subfolder
+Plain markdown
+Nested files apply to files under them
+.cursor/skills/, .agents/skills/, ~/.cursor/skills/, ~/.agents/skills/ (+ .claude, .codex)
+Project and user
+Folder with SKILL.md: name (must match folder), description, optional paths, disable-model-invocation, icon, color, metadata; optional scripts/, references/, assets/
+Recursive discovery; nested project skills scoped to their folder; /skill attaches to one message; Alt+Enter uses it as a Custom Mode
+.cursor/agents/*.md, ~/.cursor/agents/ (+ .claude/agents)
+Project wins over user
+Frontmatter name, description, model (inherit or an ID with [effort=…,context=…]), readonly, is_background + system prompt
+Delegated through a Task tool; own context window
+.cursor/commands/*.md, ~/.cursor/commands/
+Project and user
+Markdown prompt
+Listed in the / menu
+.cursor/hooks.json, ~/.cursor/hooks.json
+Project and user, all run
+{&quot;version&quot;:1,&quot;hooks&quot;:{event:[{command, type, prompt, timeout, matcher, failClosed, loop_limit, model}]}}
+JSON on stdin and stdout; exit 0 uses output, exit 2 denies; any deny beats ask beats allow; hot-reload on save. On Windows run through PowerShell
+.cursor/mcp.json, ~/.cursor/mcp.json
+Project and user
+mcpServers: stdio (command, args, env, envFile) or remote (url, headers)
+Interpolates ${env:NAME}, ${userHome}, ${workspaceFolder}, ${workspaceFolderBasename}, ${/}
+.cursor/permissions.json, ~/.cursor/permissions.json
+Merged
+terminalAllowlist, mcpAllowlist, autoRun.allow_instructions / block_instructions
+A key present in the file replaces the Settings allowlist for that key. Terminal entries are case-sensitive prefixes; npm:install* globs the args
+.cursor/sandbox.json, ~/.cursor/sandbox.json
+Repo wins
+type, additionalReadwritePaths, additionalReadonlyPaths, readBoundary, disableTmpWrite, networkPolicy.default/allow/deny
+Network denied by default; deny always beats allow; .git/config, .git/hooks, .vscode, .cursorignore protected
+.cursor/worktrees.json
+Project
+setup-worktree, setup-worktree-unix, setup-worktree-windows: command array or script path
+Runs in each new worktree; $ROOT_WORKTREE_PATH points at the main checkout
+.cursorignore (+ global ignore list in Settings)
+Hierarchical
+gitignore syntax
+Also ignores .gitignore entries and lockfiles, .env*, .git/, *.lock by default; ! re-includes top-level files only
+BUGBOT.md
+Project
+Markdown
+Extra rules for the review command
+~/.cursor/plugins/local/, .cursor-plugin/plugin.json, Agent Plugins plugin.json
+User
+Manifest + skills/, rules/, agents/, commands/, hooks, mcp.json
+Each plugin’s parts load as if placed in the user folders
+The 21 hook events to implement: sessionStart, sessionEnd, preToolUse, postToolUse, postToolUseFailure, subagentStart, subagentStop, beforeShellExecution, afterShellExecution, beforeMCPExecution, afterMCPExecution, beforeReadFile, afterFileEdit, beforeSubmitPrompt, preCompact, stop, afterAgentResponse, afterAgentThought, beforeTabFileRead, afterTabFileEdit, workspaceOpen. Your own hooks.json uses three of them (preCompact, stop, workspaceOpen), so those go first.
+Modes, built-in skills, subagents and slash commands
+The clone ships four modes, 27 built-in skills and two built-in subagents, matching Cursor. Shift+Tab rotates modes; Ctrl+. opens the mode menu. Plan and Debug run on Gemini Helium; Agent and Ask run on Muse Ember.
+Modes
+Mode
+Behaviour
+Build from
+Agent
+All tools, edits applied, terminal runs per run mode
+Void agent mode
+Ask
+Read-only: search and read tools, no edits
+Void gather mode
+Plan
+Asks clarifying questions, researches, writes an editable markdown plan saved to the home folder (Save to workspace button), then a Build button runs it in Agent
+New
+Debug
+Hypotheses, then instrumentation that logs to a local debug server, asks you to reproduce, reads logs, makes a small fix, removes the logging
+New; the debug server can be a small HTTP listener in the main process
+Custom modes
+Any skill used as a mode stays in context all session, shown as a badge using its icon and color
+New
+Built-in skills (the 17 in Cursor’s docs plus 10 more found in your install, adapted to local use; your ~/.cursor/skills-cursor/ copies are a reference)
+Skill
+Local version
+/create-rule, /create-skill, /create-subagent, /create-hook
+Write the matching file in .cursor/
+/update-cursor-settings
+Edit the clone’s settings.json
+/migrate-to-skills
+Convert rules and commands into skills
+/review, /review-bugbot, /review-security
+Local review of git diff against main, reading BUGBOT.md
+/split-to-prs
+Split a diff into branches with gh
+/autopilot
+Watch a PR with gh and address checks and comments
+/loop
+Re-run a prompt or skill on an interval
+/automate
+Local scheduled tasks (Windows Task Scheduler) instead of cloud automations
+/canvas
+Render a React artifact in a side webview
+/shell
+Run the text as a literal command
+/cursor-blame
+Show which agent prompt produced a line, from the clone’s own edit log
+/sdk
+Skip for v1
+/goal
+Long-lived objective the agent pursues until done
+/visualize
+Inline charts, Mermaid diagrams and tables in the chat; /canvas stays for lasting artifacts
+/rename-chat
+Retitle the current chat from its content
+/onboard
+First-run setup: preferences, a first goal, model keys
+/statusline, /update-cli-config
+Configure the command-line agent’s status line and settings file (Phase 4)
+/share, /new-repo, /origin
+Cursor-hosted git; replaced by one /new-repo that creates a private GitHub repo with gh
+/agent-sdk-create-agent
+Skip; tied to Grok Build’s SDK
+Also build the in-chat commands Cursor documents: /goal (long-lived objective), /side and /btw (side chat), /worktree, /best-of-n, /agent-review, /plan.
+Built-in subagents
+Subagent
+Purpose
+Explore
+Many parallel searches on a fast model; returns a summary so the main context stays small
+Browser
+Drives the browser tool and filters DOM and screenshots down to results
+Your three custom subagents (repo-explorer, verifier, security-auditor, all readonly: true) load unchanged. Two use model: fast, so the clone needs a fast alias that points at a model you choose (for example a small local Ollama model).
+Settings panes and keybindings
+The clone gets its own settings page (Ctrl+Shift+J, as in Cursor; all shortcuts here are the Windows forms) with the panes below, reusing Void’s React settings pane. VS Code’s normal settings (Ctrl+,) stay as they are.
+Pane
+Settings
+General
+Persona (Jarvis), chime when the agent finishes, usage summary display, privacy (no telemetry)
+Models
+Providers and keys (Void’s 16), model per feature and mode (Tab, Agent and Ask, Plan and Debug, Cmd+K, Apply and edits, Explore, Auto-review classifier), the fast alias, Ctrl+/ model cycling list
+Agents
+Default mode, queue behaviour (queue or steer, your setting is steer), context compaction threshold, escalation thresholds, Third-Party Imports toggle for .claude, .codex, .grok folders
+Approvals and Execution
+Run mode (Auto-review, Allowlist, Run Everything), terminal allowlist, MCP allowlist, auto-review instructions, sandbox on or off, read access (System or Workspace), network mode
+Tab
+On or off, snooze, per-language disable, accept-word shortcut, model
+Rules, Skills, Subagents, Commands, Hooks, MCP, Plugins
+One Customize page listing each, with scope filter (user or project), enable toggles and “open file”
+Indexing and ignore
+Global ignore list, .cursorignore editor
+Source Control
+Agent Review: manual or after each commit, quick or deep
+Voice
+Dictation model, push-to-talk key
+Keybindings to copy from Cursor’s shortcut reference (Windows form):
+Keys
+Action
+Ctrl+I
+Toggle agent sidepanel
+Ctrl+L
+Toggle sidepanel (Cursor also lists Ctrl+K here; the clone keeps Ctrl+K for inline edit)
+Ctrl+K
+Inline edit on selection (classic Cursor)
+Ctrl+E
+Toggle agent layout
+Ctrl+.
+Mode menu
+Shift+Tab (in chat)
+Rotate modes
+Ctrl+/
+Cycle models; Ctrl+Alt+/ model toggle
+Ctrl+Shift+J
+Clone settings
+Ctrl+Shift+Space
+Voice dictation
+Enter / Ctrl+Enter
+Queue message / send now
+Ctrl+Shift+Backspace
+Cancel generation, or reject all changes
+Ctrl+Enter (with changes)
+Accept all changes
+Ctrl+Shift+L
+Add selection to chat
+Ctrl+Shift+V
+Paste clipboard into chat input
+Ctrl+N or Ctrl+R / Ctrl+T
+New chat / new chat tab
+Ctrl+[ / Ctrl+] / Ctrl+W
+Previous chat / next chat / close chat
+Tab / Esc / Ctrl+Right
+Accept Tab suggestion / reject / accept word
+@ and /
+Context mentions and commands
+Ctrl+Alt+K
+Search past chats (Cursor uses Ctrl+K here; the clone keeps Ctrl+K for inline edit)
+Ctrl+Alt+U
+Usage and spending panel
+Usage and spending panel
+The clone gets a Usage panel (status-bar dollar icon, or Ctrl+Alt+U, since Ctrl+Shift+U is VS Code’s Output panel) that shows OpenRouter spend by model, by mode and by chat, plus your credit balance and a monthly budget alert. It is built in Phase 1, before the paid models carry real work, because Helium costs about 21 times Ember per token.
+
+usage and spending panel · mockup
+The numbers come from data OpenRouter already returns, so nothing is estimated:
+Panel part
+Source
+Notes
+Per-call cost and tokens
+The usage object OpenRouter puts on every response: input, output, cached and reasoning tokens, plus cost in credits (usage accounting)
+Always included, no extra request. Stored in a local SQLite log with time, chat, mode, model and feature
+Today, this week, this month
+GET /api/v1/key: usage_daily, usage_weekly, usage_monthly, limit_remaining (limits)
+Polled every few minutes; cross-checks the local log
+Credit balance
+GET /api/v1/credits: total_credits minus total_usage (credits)
+Organisation accounts need a management key
+Per-call detail on click
+GET /api/v1/generation?id=: provider, latency, generation time, native token counts, cache discount (generation)
+Shows which host served it, so you can confirm Bedrock pinning
+By mode and by chat
+The clone’s own log
+Agent, Plan, Debug, Ask, edits, Cmd+K, subagents and escalations; Tab shows as free because it runs locally
+Budget alert
+Your monthly budget in Settings, checked against the month total
+Toast at 80%; optional hard stop that switches Plan and Debug from Helium to Ember
+The same data drives three small displays elsewhere: a running cost on each chat’s header, a per-message cost on hover, and the usage line under the chat input (your Cursor setting usageSummaryDisplay: always maps here).
+Escalation to Helium
+When a fix proves too hard for Muse Ember, the problem goes to Gemini Helium, and Qwen writes Helium’s fix. Two parts make this happen: Cursor-format files that tell the agent when to hand off, and a counter in the app’s code that forces the handoff if Ember ignores them.
+
+escalation flow · Ember to Helium to you
+Any one of these triggers escalates:
+Trigger
+Threshold
+Same error or failing test after fix attempts
+2 attempts
+Test, build or type-check runs failing in a row after edits
+3 runs
+Tool calls failing in a row (edit won’t apply, command errors)
+3 calls
+Edits to the same file for the same problem, with a failed check between them
+3 edits
+Lint or type errors rising after consecutive edits
+2 edits
+You say the fix still doesn’t work
+2 times
+You type /escalate
+Immediately
+Limits: at most 2 escalations per task; typos, formatting, renames and missing imports never escalate; in Plan and Debug, which already run on Helium, a trigger goes straight to asking you; if Helium’s plan fails twice, the agent stops and asks you. Each escalation shows as a chip in the chat (Escalated to Helium: <trigger&gt;) and its cost appears on its own Escalations line in the usage panel.
+Files (Cursor’s own formats in the clone-only folder, so the agent reads them with no special code and Grok Build never sees them):
+File
+Role
+~/.cursor-void/rules/escalate-to-helium.mdc
+Always-on rule: the triggers, the handoff format (goal, exact error, each attempt, files), the limits
+~/.cursor-void/agents/deep-fixer.md
+Subagent pinned to google/gemini-helium[effort=high], read-only: returns root cause, exact fix plan and a check command
+~/.cursor-void/skills/escalate/SKILL.md
+Manual /escalate command (disable-model-invocation: true)
+Code backstop (new escalationService in browser/, Phase 3 with hooks): it watches tool results in chatThreadService and toolsService, fingerprints errors by error type, test name and message with line numbers, paths and ids stripped, so an error still matches after edits shift its line, and counts the triggers above per task. When a count crosses its threshold it calls deep-fixer itself, even if Ember did not. Thresholds are editable in Settings under Agents.
+Your global-core.mdc says “after two failed fixes for the same error, stop and ask”. In the clone that becomes: after two failed fixes escalate; after two failed Helium plans, stop and ask. The escalation rule states this override itself, so global-core.mdc stays unchanged for Grok Build.
+Local equivalents of cloud features
+Every Cursor feature that needs Anysphere’s servers gets a version that runs on your PC (Ryzen 9 9950X, 128 GB RAM, 12 GB GPU), with no account or backend.
+Cursor cloud feature
+Local equivalent
+Cloud and background agents on VMs
+Background agents in their own git worktree on your PC, listed in an Agents panel; optional Docker container per agent for isolation
+/in-cloud cloud subagents
+is_background: true subagents in a worktree
+Agents Window (multi-repo, parallel agents)
+v1: an Agents panel inside the editor listing running agents across open folders. Full separate window is a later option
+Bugbot on GitHub PRs
+/review and Agent Review on the local diff, reading BUGBOT.md; /autopilot posts nothing unless you approve
+Auto-review classifier (Gemini Flash Lite / Haiku in the cloud)
+Muse Ember 1.1 (the fast alias), fed permissions.json instructions
+Team rules, team marketplace, SCIM
+Not needed; user rules and ~/.cursor/plugins/local/
+Plugin marketplace
+Local plugins folder plus install from a Git URL
+Shared canvases, shared transcripts
+Export a canvas or chat to an HTML file
+Automations (Slack, GitHub, schedule triggers)
+/automate writes Windows Task Scheduler jobs that launch the clone’s CLI
+Synced skills for cloud agents
+Not needed: all agents run locally and read your skill folders
+Conversation search across devices
+Local full-text search over saved chats (Ctrl+Alt+K palette)
+Voice chat (spoken replies)
+Optional: reuse your Jarvis voice stack; v1 does dictation only
+Importing your own Cursor setup
+Most of your setup needs no import: the clone reads ~/.cursor/ and ~/.agents/ in place. Only settings-database content and Cursor-only extensions need work. Inventory taken read-only from your PC on 2026-12-19:
+Item
+What you have
+How the clone gets it
+User rules
+Git commits, pull requests, web UI verification, writing style, plus a stored /add-plugin figma line (documented in your ~/.cursor/CURSOR-RULES-AND-SKILLS.md)
+Stored in Cursor’s settings database, not a file. One-time copy into the clone’s User rules field; drop the /add-plugin line
+Project-wide rule
+~/.cursor/rules/global-core.mdc (alwaysApply: true); older rules sit in rules-backup/
+Read in place. Note: Cursor’s editor only reads user-level .mdc files on self-hosted workers, so the clone should treat ~/.cursor/rules/ as user rules explicitly
+Personal skills
+35 entries in ~/.cursor/skills/ (most are symlinks to Firecrawl skills; also new-agent-chat, propagate-cursor-rules, token-efficiency-audit, openshot, iclone8-mcp, blender-to-web)
+Read in place; follow symlinks
+Domain skills
+1,828 skill folders in ~/.agents/skills/
+Read in place, with the lazy loading described below
+Cursor built-in skills
+27 folders in ~/.cursor/skills-cursor/
+Use as reference text for the clone’s own built-ins; do not load as user skills, or they duplicate
+Subagents
+repo-explorer, verifier, security-auditor in ~/.cursor/agents/
+Read in place; define the fast model alias
+Hooks
+~/.cursor/hooks.json: preCompact and stop handoff scripts, workspaceOpen rule seeder, all PowerShell in ~/.cursor/hooks/
+Read in place; needs those three events working in Phase 3
+MCP servers
+13 in ~/.cursor/mcp.json: voicestudio, slack, Squarespace, gemini-docs, airtable, klaviyo, stripe, figma, sketchfab, constant-contact, unlayer, resend, mc-iclone8-mcp
+Read in place. Keys stay in the file’s env entries, referenced by name; the clone never copies or logs values
+Local plugin
+issue-hygiene in ~/.cursor/plugins/local/
+Read in place by the plugin loader (Phase 5)
+Editor settings
+Auto-save after delay, PowerShell 7 as default terminal, auto light/dark theme, chime after chat, queue behaviour “steer”, usage summary always
+Copy the VS Code keys as-is; map the three cursor.composer.* keys to clone settings
+Theme
+Cursor Dark
+Ship a lookalike dark theme under a new name
+Extensions
+Claude Code, Cline, plus Anysphere’s Remote SSH, Containers and WSL
+Install Claude Code and Cline from Open VSX if they are listed there, otherwise from their VSIX files. Anysphere’s remote extensions are proprietary: use Open Remote SSH and Open VSX equivalents
+Keybindings
+No custom keybindings file
+Nothing to import
+Handling 1,828 skills. Cursor puts every skill’s description into the system prompt. At roughly 30 tokens each, your library would add about 55,000 tokens to every request, which no local model can afford. The clone should instead keep a local index of skill names and descriptions, filter by paths and the current files, retrieve the top 10 to 20 by keyword and embedding match per message, and list only those to the model. The / menu still searches all 1,828.
+Architecture and file-level code changes
+The new work is eleven services added beside Void’s existing ones, plus edits to nine existing files, the React UI and branding. All paths are under src/vs/workbench/contrib/void/. Services that spawn processes or touch the disk heavily go in electron-main/ behind an IPC channel, the same pattern Void uses for sendLLMMessageChannel.ts and mcpChannel.ts.
+Change
+Where
+What it does
+New customizationService
+common/ + file watchers
+Finds every rule, skill, subagent, command, hook, MCP, permissions, sandbox and plugin file across .cursor/, .agents/, .claude/, .codex/, user and project; hot-reloads on change
+New rulesService
+browser/
+Parses .mdc frontmatter, walks AGENTS.md, picks rules per request (always, glob match, description, @-mention)
+New skillsService + skill index
+browser/ + electron-main/
+Parses SKILL.md, builds the search index (embeddings via Ollama), returns the top skills per message, serves the / menu
+New subagentService + task tool
+browser/
+Starts a child thread in chatThreadService with its own messages, model and tool set (readonly strips write tools); returns a summary; background runs
+New hookService
+electron-main/
+Runs hook commands (PowerShell on Windows) with JSON stdin/stdout, timeouts, matcher, exit-code rules, merge of responses; prompt hooks call the fast model
+New permissionsService
+browser/
+Run modes, terminal and MCP allowlists, Auto-review classifier calls; replaces the autoApprove checks
+New worktreeService
+electron-main/
+git worktree add, runs worktrees.json setup, lists and cleans worktrees
+New sandboxService
+electron-main/
+Wraps terminalToolService commands in a Windows restricted runner with path and network policy from sandbox.json
+Edit common/prompt/prompts.ts
+existing
+Add tools: task, fetch_rules, web_search, fetch_url, ask_question, todo_write, browser_*; mode-specific system prompts; persona prompt for chat replies only; edit_file takes a file plus an instruction and Qwen writes the code
+Edit common/voidSettingsTypes.ts
+existing
+ChatMode becomes agent | ask | plan | debug | custom; new settings for run mode, Tab, queue, imports, persona; fast alias
+Edit browser/convertToLLMMessageService.ts
+existing
+Replace the .voidrules block with rulesService + skillsService output; add context-usage accounting by category
+Edit browser/chatThreadService.ts
+existing
+Queue and steer, compaction with preCompact, sessionStart/stop/beforeSubmitPrompt hooks, /goal loop, side chats
+Edit browser/toolsService.ts, terminalToolService.ts
+existing
+Call preToolUse/postToolUse and shell/MCP/read/edit hooks; ask permissionsService before running; route shell through the sandbox
+Edit common/mcpService.ts
+existing
+Load .cursor/mcp.json and ~/.cursor/mcp.json, interpolation, remote HTTP/SSE servers
+Edit browser/autocompleteService.ts
+existing
+Next-edit prediction, Tab-again jump, cross-file portal, beforeTabFileRead / afterTabFileEdit hooks, .cursorignore
+React UI
+browser/react/src/sidebar-tsx, void-settings-tsx, new customize-tsx
+Mode picker and badge, / and @ menus, queue list, context ring, Agents panel, Customize page, new settings panes
+Branding
+product.json, resources/, onboarding
+Name, app id, data folder, icons, Jarvis persona; extensionsGallery pointed at Open VSX instead of Microsoft’s marketplace
+New modelRoutingService
+browser/
+Settings table that maps each feature and mode to a model (Ember, Helium, Qwen, Ollama); parses ids like google/gemini-helium[effort=high] and sends the effort as OpenRouter’s reasoning setting
+New usageService
+electron-main/ + SQLite
+Logs the usage object (tokens, cost) from every OpenRouter response with chat, mode, model and feature; polls /api/v1/key and /api/v1/credits; feeds the Usage panel and budget alert
+New escalationService
+browser/
+Counts escalation triggers per task with normalised error fingerprints and calls the deep-fixer subagent when a threshold is crossed
+Edit electron-main/llmMessage/sendLLMMessage.impl.ts
+existing
+Read the usage object from the last streamed chunk and pass it to usageService; send OpenRouter reasoning settings
+Phased roadmap
+Six phases, ordered so the editor is usable with your own setup after Phase 1 and does most of your daily Cursor work after Phase 2. Each phase ends on a gate you can test on your machine.
+
+build roadmap · 6 phases, each with a gate
+Phases run left to right, then continue on the lower row from right to left. Phase 0 starts with git clone --branch legacy https://github.com/voideditor/void, then the Windows build steps in How to contribute.
+☐ Phase 0: Fork and rebrand
+☐ Phase 1: Read Cursor config
+☐ Phase 2: Agent parity
+☐ Phase 3: Hooks, safety and Tab
+☐ Phase 4: Parallel agents
+☐ Phase 5: Extras
+Risks and licensing
+The biggest risk is the old VS Code core: legacy Void sits on VS Code 1.99.3 (April 2025) and Electron 34, about 19 VS Code releases behind CortexIDE’s 1.118.1. It works, but security patches and newer extensions will drift. Plan a rebase only after the feature work, or cherry-pick CortexIDE’s rebase approach.
+Risk
+Impact
+Mitigation
+Old VS Code and Electron base
+Missed security fixes; some new extensions won’t install
+Personal use only; consider a rebase after Phase 5
+Microsoft marketplace terms
+Legacy Void’s product.json points at marketplace.visualstudio.com, which is licensed for Microsoft products only
+Switch to Open VSX in Phase 0
+Branding and trademarks
+“Cursor”, “Grok Build” and “Void” are other people’s names and logos
+Keep the Cursor name to your own PC and never publish or share the build under it; use your own icon and theme; keep Apache-2.0 and VS Code MIT notices
+Copying Cursor’s built-in prompts or skill text
+Their wording is Anysphere’s
+Write the clone’s own built-in skills from the documented behaviour; use your skills-cursor copies only as reference
+No real sandbox on Windows
+Run Everything mode can damage files
+Default to Allowlist mode until sandboxService works; checkpoints and worktrees as the safety net
+Model limits
+Muse Ember 1.1 is a lightweight execution model, so the everyday agent loop can stall on tricky steps. Handing every edit to Qwen adds one extra model call per edit. qwen3-coder has no thinking mode, and its cheapest host (SiliconFlow) is marked provisional. Helium costs about 21 times Ember per token
+Keep Helium one Ctrl+/ away in Agent mode for stuck tasks; let tiny edits (a few lines) go straight through Fast Apply without the Qwen hop; pin Amazon Bedrock for qwen3-coder; show per-model spend in the usage summary
+Skill library size
+1,828 skills would swamp the prompt
+Retrieval index (Phase 2)
+Shared .cursor folder
+Files written for the clone, such as Helium model ids or the escalation rule, would also load in Grok Build
+Clone-only files go in .cursor-void/, which only the clone reads
+Helium spend
+Escalations and Plan or Debug sessions on Helium cost about 21 times Ember per token
+Monthly budget with an 80% alert, an optional hard stop that drops Plan and Debug to Ember, and the 2-escalations-per-task cap
+Sources
+Void
+voideditor/void, main branch and voideditor.com
+voideditor/void, legacy branch, source read directly from src/vs/workbench/contrib/void/
+Void codebase guide and How to contribute
+void-forks, CortexIDE, Kodia
+Cursor (now Grok Build) docs
+Rules, Skills, Subagents, Hooks, MCP, Plugins, Customize
+Agent overview, Plan mode, Debug mode, Ask mode, Prompting, @ mentions
+Tab, Keyboard shortcuts, Agent mode (Cmd+K change)
+Run modes, permissions.json, sandbox.json, Ignore file
+Worktrees, Search, Browser, Canvases, Agent review, Background agents, Agents Window, Models and pricing
+Acquisition
+Fast Company, daily.dev, American Bazaar
+OpenRouter
+Models: Gemini Helium, Gemini Helium (batch), Muse Ember 1.1, Qwen3 Coder 30B A3B
+API: Usage accounting, Limits and key usage, Credits, Generation stats
+More Cursor (Grok Build) pages
+Design mode, Projects, Voice chat, Shared transcripts, Extension API, Extensions
+Built-in skill descriptions read from your ~/.cursor/skills-cursor/ folder
+Your setup: read-only inventory of C:\Users\lazar\.cursor, C:\Users\lazar\.agents and C:\Users\lazar\AppData\Roaming\Cursor\User, 2026-12-19.

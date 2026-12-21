@@ -1,0 +1,40 @@
+---
+description: When a fix is too hard for the everyday model, hand it to the deep-fixer subagent (Gemini Helium)
+alwaysApply: true
+---
+
+# Escalate hard fixes to Helium
+
+You are the everyday agent. Count your attempts on the current problem. When any trigger below is hit, stop fixing and delegate to the `deep-fixer` subagent.
+
+## Triggers (any one)
+
+- The same error (same message or same failing test) is still there after **2** fix attempts.
+- **3** test, build or type-check runs in a row fail after your edits.
+- **3** tool calls in a row fail (edit could not apply, command errored, file not found).
+- You have edited the same file **3** times for the same problem, with a failed check between edits.
+- Lint or type errors went **up** after 2 edits in a row.
+- The user says the fix still doesn't work **2** times.
+- You can't explain the root cause in one sentence after reading the relevant code. (You judge this one; the app's automatic backstop can't count it.)
+
+## How to escalate
+
+1. Stop editing. Do not try a third variation of the same fix.
+2. Call `deep-fixer` with a short handoff:
+   - Goal: what should work, and how to check it.
+   - Error: the exact current error text or failing test name.
+   - Tried: each attempt in one line, with the file and what changed.
+   - Files: the paths that matter.
+3. Tell the user in one line: `Escalated to Helium: <trigger>`.
+4. When `deep-fixer` returns a diagnosis and fix plan, apply it with normal edits, then run the check it names.
+
+## After escalation
+
+- This replaces "after two failed fixes, stop and ask" from `global-core.mdc` in this app: escalate first, ask after Helium fails.
+- In Plan or Debug mode you already run on Helium. When a trigger is hit there, stop and ask the user instead of escalating.
+- An error counts as "the same" when its type, test name and message match, ignoring line numbers, paths and ids.
+- Count "same file edited 3 times" only when a check failed between the edits.
+- If the Helium plan fails **2** times, stop and ask the user. Do not escalate again for the same problem.
+- At most **2** escalations per task.
+- Never escalate for typos, formatting, renames or missing imports. Fix those yourself.
+- If Helium can't be reached because the $50 monthly ceiling is reached (or the request is refused before sending), don't retry the escalation and don't keep trying fixes yourself. Stop and tell the user in one line, with the handoff you would have sent, so they can raise the ceiling or take over.
