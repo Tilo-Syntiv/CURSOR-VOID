@@ -1,0 +1,19 @@
+---
+description: No git push on edits alone — run debug runs step-gate commit/merge/push automatically
+globs: docs/**,.cursor/**,void-src/**
+alwaysApply: false
+---
+
+# Git push: edits vs step gate
+
+[step-gate.mdc](step-gate.mdc) wins for **run debug** / **debug**.
+
+## Outside **run debug**
+
+- Editing the local clone **does not** commit, merge, or push.
+- Agents **do not** push after verify or HANDOFF updates unless the owner also said **commit**, **push**, or **run debug** in that message.
+
+## Owner says **run debug** / **debug** (step gate)
+
+- Execute [step-gate.mdc](step-gate.mdc) **end-to-end in one turn**: two clean verify passes → **commit** → **merge** → **push** to `origin` (usually `main`) → confirm SHA.
+- **Do not** stop after passes to ask whether to push — **debug is authorization** for GitHub closeout.

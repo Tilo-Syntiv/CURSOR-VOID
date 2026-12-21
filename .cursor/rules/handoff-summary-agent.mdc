@@ -1,0 +1,15 @@
+---
+description: At 70% context or a Cursor context warning, write the handoff and open the next chat
+globs: "**/HANDOFF.md,docs/HANDOFF.md"
+alwaysApply: false
+---
+
+# Handoff
+
+**Every chat end:** Check context % and report `Context: ~N%` (see `global-core.mdc`). Do not skip because the task "felt done."
+
+When context use reaches 70%, or Cursor warns that context is tight, stop at the next safe point. Finish or revert the current edit so the work is not half-changed.
+
+Write the handoff in the file the project names. Include done, half done, the next step, commands, and failing tests. If the project names no file, write `docs/HANDOFF.md`.
+
+Open the next chat with the `new-agent-chat` skill. The prompt points at the handoff file. Before you say the chat is open, that skill's link check must print `link ok`. A failed check means the link is broken: shorten the prompt and check again. Do not put a broken link in the handoff. Tell the user to press Enter only after the check passes.

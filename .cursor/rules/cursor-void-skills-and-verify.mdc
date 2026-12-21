@@ -1,0 +1,31 @@
+---
+description: Cursor Void / void-src — skills and verify for this monorepo (not Filter Hero pnpm scripts)
+globs: docs/**,tests/**,void-src/**,package.json
+alwaysApply: false
+---
+
+# Cursor Void — skills and verify
+
+Read the skill file before using the tool.
+
+| When | Load |
+|---|---|
+| Owner says **debug** / **run debug** | `debug` → [step-gate.mdc](step-gate.mdc) → `project-step-gate` (two passes → commit → merge → push when step-gate says so) |
+| Before calling app work done | `project-verify` + `void-src/AGENTS.md` |
+| OpenRouter / routing | `tests/modelRouting.test.ts` (97 pass, Node 22+) |
+| Phase / PLAN order | `docs/PLAN.md` §8, `docs/HANDOFF.md` |
+| Escalation / Helium | `void-src/.cursor-void/` pack (`escalate-to-helium`, `deep-fixer`) |
+| One functional bug (no full gate) | `project-verify`; reproduce → minimal fix → prove |
+| Full security scan | `security-audit` (only when asked) |
+| Delegate search / checks / security | `repo-explorer`, `verifier`, `security-auditor` subagents |
+
+**Every debug pass (this repo):**
+
+```powershell
+cd C:\Users\lazar\Downloads\Github\CURSOR-VOID
+node --experimental-strip-types --test tests/modelRouting.test.ts
+```
+
+Optional when `void-src` changed: `npm run compile` or `[watch-client] Finished compilation with 0 errors` per `void-src/AGENTS.md`.
+
+Handoff: update `docs/HANDOFF.md` **Agent continuation** when context ≥70% or phase slice ends.

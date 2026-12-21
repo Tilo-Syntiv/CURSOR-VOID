@@ -26,3 +26,14 @@ npm install
 - Side-by-side ids: `cursor-void`, `~/.cursor-void`, `%APPDATA%\Cursor Void`, `cursor-void://`
 - Shared with Grok Build: `~/.cursor/` (rules, skills, MCP, hooks)
 - Clone-only: `~/.cursor-void/` (escalation rule, deep-fixer, `/escalate`)
+
+## Local Hermes (OpenRouter brains)
+
+Same Ember / Helium / Qwen routing as `modelRouting.ts`:
+
+```powershell
+node scripts/setup-hermes-cursor-void.mjs
+hermes gateway restart
+```
+
+Hermes home on Windows: `%LOCALAPPDATA%\hermes`. In chat: `/model ember`, `/model helium`, `/model qwen`.

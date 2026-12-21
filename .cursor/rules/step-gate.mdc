@@ -1,0 +1,52 @@
+---
+description: Two clean verify passes; owner debug runs commit, merge, and push end-to-end
+globs: .cursor/**/*,docs/**,AGENTS.md,package.json,void-src/package.json,tests/**
+alwaysApply: false
+---
+
+# Step gate — Cursor Void
+
+Product roadmap: `docs/PLAN.md`. Exact next work: `docs/HANDOFF.md` (do not skip gates).
+
+## Branches
+
+- Phase work: `phase/NN-short-name` from `main` (fork work often on `void-src` → `phase/00-cursor-void`).
+- Out-of-phase fixes: `fix/<short-name>`.
+- Never force-push `main`. Never push until this gate or the owner authorizes it.
+
+## Done = two clean passes in a row
+
+1. **Pass 1:** Run every check listed in `.cursor/rules/cursor-void-skills-and-verify.mdc` (and any step-specific checks in `docs/HANDOFF.md`). Fix everything.
+2. **Pass 2:** Run the **full same set** again from the top with **no edits in between**.
+3. If pass 2 fails, fix and restart at pass 1.
+4. A check that cannot run (missing credential, blocked tool, owner-only action) is a **fail**. Only the owner may defer; record deferrals under **Deferred checks** below.
+
+### Every debug pass (Cursor Void)
+
+- `node --experimental-strip-types --test tests/modelRouting.test.ts` — **97 pass** (Node 22.6+, from repo root).
+- `pnpm verify:handoff` when the script exists; otherwise HANDOFF **Agent continuation** and **Exact next steps** must match `docs/PLAN.md` §8 order (no skipped Phase 1 gates).
+- **Issues / handoff hygiene:** Grep `docs/HANDOFF.md` and any project issues doc — never full-read huge logs. Log bugs with **Do / Do NOT / Files / Verify** before commit when the project uses an issues log.
+- **Dead-code scan:** old / duplicate / orphan files touched in the gate — prove unused before delete; if unsure, keep and say so in the pass log.
+
+## Owner says **debug** or **run debug**
+
+1. Open the `debug` skill, then this file, then `project-step-gate`.
+2. Execute **end-to-end in one turn** after two clean passes:
+   - **commit** on the phase/fix branch (message describes the phase or fix),
+   - **merge** to `main` (`--no-ff`) when the branch is not already `main`,
+   - **push** to `origin`,
+   - confirm local `main` and `origin/main` show the **same SHA**.
+3. **Do not** stop after passes to ask whether to push — **debug is authorization** for that GitHub closeout (Filter Hero step-gate intent).
+4. Still stop before secret rotation, spend, new installs, or destructive git unless the owner named them in the same **debug** message.
+
+## Outside debug
+
+Editing the repo does **not** commit, merge, or push. See `git-manual-closeout.mdc`.
+
+## Deferred checks
+
+<!-- Owner-only deferrals: check name, reason, date, which step may run it instead -->
+
+## Filter Hero shop rules in this repo
+
+Rules and skills copied from `SITE` (Filter Hero) apply only when working on that stack (pnpm `verify:store`, Stripe, Supabase, etc.). For Cursor Void / `void-src`, use `cursor-void-skills-and-verify.mdc` instead.

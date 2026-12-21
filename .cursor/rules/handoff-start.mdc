@@ -1,0 +1,16 @@
+---
+description: Every new chat reads HANDOFF.md and restates where the work stands before changing anything.
+globs: **/HANDOFF.md,docs/HANDOFF.md
+alwaysApply: false
+---
+# Start from the handoff
+
+The handoff file for **Cursor Void** is `docs/HANDOFF.md`. Write handoffs there. Roadmap: `docs/PLAN.md`.
+
+At the start of a chat, before any edit or any command that changes the repo:
+
+1. Read `docs/HANDOFF.md` (**Agent continuation** / **Exact next steps**) and the brief for the step or fix this chat is on.
+2. Restate that in a few lines: the step or fix, the branch, and the next action.
+3. Then do the work.
+
+When this chat hands off (context near 70%, or the step is finished and the next agent should continue), update `docs/HANDOFF.md` and open the next chat with the `new-agent-chat` skill. The prompt points at the handoff path and does not paste it.

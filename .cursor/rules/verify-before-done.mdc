@@ -1,0 +1,11 @@
+---
+description: Read the skill, run the project's checks, and click UI flows before calling work done
+globs: "package.json,pyproject.toml,Cargo.toml,go.mod,Makefile,docs/**/*"
+alwaysApply: false
+---
+
+# Verify before done
+
+Open the `project-verify` skill and follow it. The project's skills-and-verify rule wins when it names scripts, models, or hosts.
+
+Bugbot and security-review run only when the user asks.

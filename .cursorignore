@@ -1,0 +1,72 @@
+﻿# Dependencies & package managers
+node_modules/
+.pnp/
+vendor/
+.bundle/
+
+# Locks
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
+bun.lock
+bun.lockb
+composer.lock
+Gemfile.lock
+poetry.lock
+Cargo.lock
+go.sum
+
+# Build output
+dist/
+build/
+out/
+.next/
+.nuxt/
+.output/
+.vercel/
+.cache/
+.turbo/
+storybook-static/
+
+# Coverage & tests
+coverage/
+__snapshots__/
+playwright-report/
+test-results/
+
+# Minified & maps
+*.min.js
+*.min.css
+*.map
+
+# Media & 3D
+*.blend
+*.blend1
+*.fbx
+*.glb
+*.exr
+*.mp4
+*.mov
+
+# ML / local assets
+models/
+voices/
+checkpoints/
+*.safetensors
+
+# Logs & secrets
+logs/
+*.log
+.env
+.env.*
+credentials.json
+
+# Large fixtures
+*.sql
+*.sqlite
+**/*dump*
+
+# Python / Rust caches
+.venv/
+__pycache__/
+target/

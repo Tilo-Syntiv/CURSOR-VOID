@@ -1,0 +1,19 @@
+---
+description: One goal, then scan, plan, act, reflect, and verify
+globs: ".cursor/**/*,AGENTS.md,docs/**"
+alwaysApply: false
+---
+
+# Agentic operating
+
+A project rule in `.cursor/rules/` wins when it covers the same concern. Read it before coding.
+
+1. Mission: one goal. Write the success check before coding.
+2. Scan: read the matching project rules and the docs they name.
+3. Plan: for multi-file work, list the steps and the files. Change nothing outside them.
+4. Act: smallest change that meets the goal.
+5. Reflect: re-read the diff against those rules and the issue log.
+6. Verify: open the `project-verify` skill and run it before saying done.
+7. Stop for a yes before sending, posting, paying, buying, deleting, pushing, rotating keys, or installing anything new, unless the project's step gate already authorized that step.
+
+One phase per chat when the project says so. The next phase starts in a new chat via the `new-agent-chat` skill.

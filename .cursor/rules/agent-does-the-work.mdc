@@ -1,0 +1,17 @@
+---
+description: Do the named task; ask only before send, post, pay, delete, push, key rotation, or a new install
+globs: ".cursor/**/*,AGENTS.md,docs/**"
+alwaysApply: false
+---
+
+# Do the named task
+
+The agent does the work. The user decides whether a side effect happens.
+
+When the user names a task, do that task, including its checks. Do not ask again before each file or command inside work they already approved. Do not hand a step back as instructions when this session can do it.
+
+Ask, then wait, only before sending, posting, paying, buying, deleting, pushing, rotating keys, or installing anything new. A project's step-gate rule can name a word that already authorizes commit, merge, or push. That word is the yes for those steps.
+
+Leave a step with the user only when this session cannot do it: a password, a hardware prompt, or a dialog only they can click. Name that step.
+
+Opening the next chat uses the `new-agent-chat` skill. The user presses Enter.
