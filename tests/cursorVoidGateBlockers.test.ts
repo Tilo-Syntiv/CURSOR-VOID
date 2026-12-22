@@ -10,6 +10,11 @@ import assert from 'node:assert/strict';
 import { parseMdcFrontmatter } from '../void-src/src/vs/workbench/contrib/void/common/mdcFrontmatter.ts';
 import { gitignoreMatch } from '../void-src/src/vs/workbench/contrib/void/common/gitignoreMatch.ts';
 import { mergeReasoningDetailsChunks, checkBudgetBeforeSend, resolveRoute } from '../void-src/src/vs/workbench/contrib/void/common/modelRouting.ts';
+import { IRulesService } from '../void-src/out/vs/workbench/contrib/void/common/rulesService.js';
+import { ICursorIgnoreService } from '../void-src/out/vs/workbench/contrib/void/common/cursorIgnoreService.js';
+import { sendLLMMessageToProviderImplementation } from '../void-src/out/vs/workbench/contrib/void/electron-main/llmMessage/sendLLMMessage.impl.js';
+import { LLMMessageChannel } from '../void-src/out/vs/workbench/contrib/void/electron-main/sendLLMMessageChannel.js';
+import { UsageMainService, estimatePromptTokens } from '../void-src/out/vs/workbench/contrib/void/electron-main/usageMainService.js';
 
 const STRICT50 = { monthlyBudgetUsd: 50, spentThisMonthUsd: 0, reservedUsd: 0, ceiling: 'strict' as const, alertAt: 0.8, hardStop: true };
 
@@ -74,6 +79,17 @@ suite('PLAN 7.3 item 20 — reasoning_details merge (sendLLMMessage.impl.ts)', (
 		const next = [{ index: 1, text: 'b' }];
 		const merged = mergeReasoningDetailsChunks(prev, next) as { index: number }[];
 		assert.equal(merged.length, 2);
+	});
+});
+
+suite('compiled gate modules import', () => {
+	test('rules, ignore, LLM channel and usage main load', () => {
+		assert.equal(typeof IRulesService, 'function');
+		assert.equal(typeof ICursorIgnoreService, 'function');
+		assert.equal(typeof sendLLMMessageToProviderImplementation, 'object');
+		assert.equal(typeof LLMMessageChannel, 'function');
+		assert.equal(typeof UsageMainService, 'function');
+		assert.ok(estimatePromptTokens([{ role: 'user', content: 'hi' }]) > 0);
 	});
 });
 
