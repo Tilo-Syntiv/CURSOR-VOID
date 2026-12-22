@@ -36,6 +36,8 @@
 
 **Do not redo** liveSmoke 5/5 unless regression.
 
+**Verify:** **Terminal/tests first** — not screen takeover. Computer Use only if a gate criterion has no CLI path (see `.cursor/rules/cursor-void-computer-use.mdc`).
+
 ### Commands
 
 ```powershell

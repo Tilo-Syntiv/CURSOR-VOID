@@ -1,0 +1,25 @@
+---
+description: Verify Void with terminal/CLI first; Computer Use only when CLI cannot prove behavior.
+alwaysApply: false
+globs: docs/HANDOFF.md,docs/PLAN.md,docs/gate-checks.md,tests/**
+---
+
+# Cursor Void — verify: terminal first
+
+**Owner preference:** use **Shell / CLI / tests** for verification. **`cursor-computer-use`** only when nothing else can exercise the behavior (e.g. a one-off visual layout bug with no CLI hook).
+
+## Default order (in-app gate and phase work)
+
+1. `node --experimental-strip-types --test tests/*.test.ts` (Node 22+ on PATH)
+2. `node scripts/gate-check.mjs`
+3. `void-src`: `npm run compile` (Node 20.18.2)
+4. `node tests/liveSmoke.ts` when OpenRouter behavior must be proven (owner key)
+5. Record gaps in `docs/gate-checks.md` only after **running** code (not reading source)
+6. **Last resort:** launch `void-src\scripts\code.bat` + manual or Computer Use — only for criteria with no CLI/test path; say why CLI was insufficient
+
+## Computer Use (rare)
+
+- Allowlisted in `.cursor/permissions.json` as `cursor-computer-use:*` — do **not** open with screenshots/clicks if a command or test already covers the criterion.
+- Void dev data: `~/.cursor-void`. Open folder via CLI when possible: `scripts\code.bat` with workspace path args (Electron), not GUI file picker when avoidable.
+
+Do not use Computer Use for unrelated apps, UAC, or `secure_desktop` prompts.

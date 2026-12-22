@@ -29,4 +29,6 @@ node scripts/gate-check.mjs
 
 `gate-check.mjs` must print **GATE CHECK: PASS**: every source file changed since the last gate is covered by a test or by a **pass** row in `docs/gate-checks.md` (see [step-gate.mdc](step-gate.mdc)). When `void-src` changed, compiling with **0 errors** is required (`npm run compile`, or `[watch-client] Finished compilation with 0 errors` per `void-src/AGENTS.md`).
 
+**Verify order:** terminal/tests first (`tests/*.test.ts`, `gate-check.mjs`, `void-src` compile, `liveSmoke.ts`). **Computer Use** only when CLI cannot prove it — see [cursor-void-computer-use.mdc](cursor-void-computer-use.mdc).
+
 Handoff: update `docs/HANDOFF.md` **Agent continuation** when context ≥70% or phase slice ends.

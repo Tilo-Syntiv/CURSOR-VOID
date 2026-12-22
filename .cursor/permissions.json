@@ -1,0 +1,11 @@
+{
+  "approvalMode": "allowlist",
+  "mcpAllowlist": [
+    "cursor-computer-use:*"
+  ],
+  "autoReview": {
+    "allow_instructions": [
+      "Prefer terminal and tests over Computer Use in CURSOR-VOID; allow cursor-computer-use only when the user explicitly needs UI driving or CLI cannot verify the behavior."
+    ]
+  }
+}
