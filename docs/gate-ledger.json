@@ -1,5 +1,5 @@
 {
-	"root": "f66c4c9",
+	"root": "1a5dee0",
 	"voidSrc": "bc32e8c",
 	"passed": "2026-12-21",
 	"note": "Start point for the first gate check: upstream Void's last commit, so every file the fork has changed is exercised once. root null means every tracked file in scope. scripts/gate-check.mjs --update-ledger moves this forward after two clean passes."
