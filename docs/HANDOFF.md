@@ -11,7 +11,7 @@
 
 | Repo | Branch | HEAD | Remote |
 |------|--------|------|--------|
-| Root `CURSOR-VOID/` | `main` | `93e3279` | `origin/main` **matches** |
+| Root `CURSOR-VOID/` | `main` | `dac85fa` | `origin/main` **matches** |
 | `void-src/` | `phase/00-cursor-void` | `bc32e8c` | `syntiv/phase/00-cursor-void` **matches** |
 
 ---
