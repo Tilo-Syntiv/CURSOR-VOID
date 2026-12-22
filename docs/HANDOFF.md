@@ -11,7 +11,7 @@
 
 | Repo | Branch | HEAD | Remote |
 |------|--------|------|--------|
-| Root `CURSOR-VOID/` | `main` | `dac85fa` | `origin/main` **matches** |
+| Root `CURSOR-VOID/` | `main` | `1a83e1a` | `origin/main` **matches** |
 | `void-src/` | `phase/00-cursor-void` | `bc32e8c` | `syntiv/phase/00-cursor-void` **matches** |
 
 ---
@@ -21,7 +21,7 @@
 ### Done (DEBUG 2026-12-22)
 
 - **Two clean passes:** `tests/*.test.ts` **119/119 ×2**; `node scripts/gate-check.mjs` **GATE CHECK: PASS** (12/12 since prior ledger).
-- **Ledger:** `docs/gate-ledger.json` → `root d2ae19e`, `void-src bc32e8c`.
+- **Ledger:** `docs/gate-ledger.json` → `root 1a5dee0`, `void-src bc32e8c` (gate clean at `1a83e1a`; ledger advances on next changed-file gate).
 - **Coverage fix:** `tests/cursorVoidGateBlockers.test.ts` imports compiled `rulesService`, `cursorIgnoreService`, `sendLLMMessage.impl`, `sendLLMMessageChannel`, `usageMainService`; `tests/gateCheckRunner.test.ts` exercises `gate-check.mjs`.
 - **void-src `bc32e8c`:** gate-review fixes for §7.3 items 18, 20; partial 19, 22 (see PLAN).
 - **Git:** Merged `gate/2026-12-21-review` → `main`; pushed `origin/main` `5e7139a`; `void-src` `bc32e8c` → `syntiv`.
