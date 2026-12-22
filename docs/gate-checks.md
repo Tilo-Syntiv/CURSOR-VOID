@@ -18,3 +18,7 @@ Hands-on checks for changed source files that no test in `tests/` covers. `scrip
 | `tests/liveSmoke.ts` | Run on the owner's OpenRouter key: Ember agent and ask, Qwen edit, Helium forced tool call and reasoning replay (non-streaming). Output saved in `docs/liveSmoke-output.txt` | pass: 5/5 | 2026-12-21 |
 | `scripts/gate-check.mjs` | Run on this repo against ledger `6703a7d`: found 43 changed files, matched `modelRouting.ts` to its test, flagged the two failing checks and the 4 open blockers, exited 1; `--update-ledger` refused and left the ledger unchanged | pass | 2026-12-21 |
 | `scripts/gate-check.mjs` | `tests/gateCheckRunner.test.ts` ran `node scripts/gate-check.mjs` during DEBUG verify (output GATE CHECK PASS) | pass | 2026-12-22 |
+| `void-src/src/vs/workbench/contrib/void/browser/react/src/util/inputs.tsx` | `tests/atMentionRules.test.ts` via `ruleMentionText.ts` (Rule staging → prompt); compile 0 errors 2026-12-22 | pass | 2026-12-22 |
+| `void-src/src/vs/workbench/contrib/void/browser/react/src/sidebar-tsx/SidebarChat.tsx` | same as inputs row — `@${ruleName}` chip matches `ruleSelectionPromptText` heading | pass | 2026-12-22 |
+| `void-src/src/vs/workbench/contrib/void/common/ruleMentionText.ts` | `tests/atMentionRules.test.ts` | pass | 2026-12-22 |
+| `void-src/src/vs/workbench/contrib/void/common/agentsMdPaths.ts` | `tests/cursorVoidGateBlockers.test.ts` — `agentsMdAncestorDirFsPaths` | pass | 2026-12-22 |

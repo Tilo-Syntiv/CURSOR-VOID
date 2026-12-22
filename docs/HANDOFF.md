@@ -1,6 +1,6 @@
 # Handoff — Cursor Void
 
-**Updated:** 2026-12-22 (DEBUG closeout — gate PASS, ledger `bc32e8c`, pushed)  
+**Updated:** 2026-12-22 (PLAN §7.3 21, 23–25 + @-mention rules — local only, not committed)  
 **Plan (only roadmap):** `docs/PLAN.md`  
 **Workspace:** `C:\Users\lazar\Downloads\Github\CURSOR-VOID`  
 **Prior transcript:** `C:\Users\lazar\.cursor\hooks\state\transcripts\fe4ef215-e456-49d3-a26a-662308420ce5.jsonl`
@@ -28,9 +28,10 @@
 
 ### Exact next step
 
-1. **§7.3 items 21, 23, 24, 25** (PLAN §8 Phase 1 order).
-2. **@-mention rules** (PLAN §8 step 6).
-3. **In-app gate criteria** (usage panel timings, MCP list, `.cursorignore`, ceiling UX) — run Cursor and add `docs/gate-checks.md` rows as you exercise.
+1. **In-app Phase 1 gate** (PLAN §8 gate criteria): usage panel ttft/total, MCP tools list, `global-core.mdc` in prompt, `.cursorignore` on tools, ceiling refusal UX — record `docs/gate-checks.md` rows as you exercise in `.\scripts\code.bat`.
+2. Owner **debug** when ready: two passes → commit → merge → push (void-src + root); `node scripts/gate-check.mjs --update-ledger`.
+
+**Done this chat (uncommitted):** §7.3 **21, 23, 24, 25**; **@-mention rules** (step 6); verify **123/123** tests, **gate PASS** (12/12 changed files), **compile 0 errors**.
 
 **Do not redo** liveSmoke 5/5 unless regression.
 
@@ -52,8 +53,8 @@ npm run compile
 
 | Check | Result |
 |-------|--------|
-| `tests/*.test.ts` | **PASS** 119/119 (DEBUG 2026-12-22) |
-| `node scripts/gate-check.mjs` | **PASS** |
+| `tests/*.test.ts` | **PASS** 123/123 (2026-12-22 slice) |
+| `node scripts/gate-check.mjs` | **PASS** (12/12 changed files; ledger still `bc32e8c` until debug) |
 | `void-src` compile | **PASS** 0 errors (at `bc32e8c`) |
 | `liveSmoke` | **PASS** 5/5 (unchanged) |
 
@@ -70,9 +71,9 @@ npm run compile
 | Coverage + compile gate (`gate-check.mjs`) | **Passed** at ledger `bc32e8c` |
 | §7.3 defects 18–20 | Fixed |
 | §7.3 defects 19, 22 | Partly fixed — see PLAN (may still list blockers until 21–25 slice) |
-| §7.3 **21, 23–25** | Open |
-| @-mention rules | Not started |
-| In-app Phase 1 gate criteria | Not fully verified in UI |
+| §7.3 **21, 23–25** | Fixed locally |
+| @-mention rules | Done (`@` → rules) |
+| In-app Phase 1 gate criteria | **Next** — not verified in UI this chat |
 
 ---
 

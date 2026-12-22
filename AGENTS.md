@@ -6,21 +6,21 @@
 
 ## Stack
 
-Package manager: **TBD** (see lockfile).
+Package manager: **npm** (root router tests); **void-src** uses npm per `void-src/AGENTS.md`.
 
 | Action | Command |
 |--------|---------|
-| Dev | TBD |
-| Build | TBD |
-| Lint | TBD |
-| Test | TBD |
+| Router / gate tests | From repo root (Node 22.6+): `node --experimental-strip-types --test tests/*.test.ts` |
+| Gate check | `node scripts/gate-check.mjs` |
+| void-src compile | See `void-src/AGENTS.md` |
+| Dev app | `void-src\scripts\code.bat` |
 
 ## Token-saving guardrails
 
 - Prefer grep/glob before full-file reads; use line ranges on large files.
 - One targeted test file unless the user asks for the full suite.
 - Quiet CLI flags (-q, --silent, --reporter=dot).
-- After two failed fixes for the same error, stop and ask.
+- Repeated failures on the same issue: use the escalation pack (`escalate-to-helium`, `deep-fixer`) per `docs/PLAN.md` Appendix B — not a blind stop after two tries.
 - Terse replies unless asked otherwise.
 
 ## Baseline

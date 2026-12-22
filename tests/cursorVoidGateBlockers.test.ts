@@ -1,4 +1,4 @@
-// Gate exercises for PLAN §7.3 items 18–20 and 22 — pure modules + path refs for gate-check.mjs.
+// Gate exercises for PLAN §7.3 items 18–23, 25 — pure modules + path refs for gate-check.mjs.
 // void-src/src/vs/workbench/contrib/void/common/rulesService.ts
 // void-src/src/vs/workbench/contrib/void/common/cursorIgnoreService.ts
 // void-src/src/vs/workbench/contrib/void/electron-main/llmMessage/sendLLMMessage.impl.ts
@@ -9,7 +9,8 @@ import { test, suite } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseMdcFrontmatter } from '../void-src/src/vs/workbench/contrib/void/common/mdcFrontmatter.ts';
 import { gitignoreMatch } from '../void-src/src/vs/workbench/contrib/void/common/gitignoreMatch.ts';
-import { mergeReasoningDetailsChunks, checkBudgetBeforeSend, resolveRoute } from '../void-src/src/vs/workbench/contrib/void/common/modelRouting.ts';
+import { mergeReasoningDetailsChunks, checkBudgetBeforeSend, checkTurn, resolveRoute } from '../void-src/src/vs/workbench/contrib/void/common/modelRouting.ts';
+import { agentsMdAncestorDirFsPaths } from '../void-src/src/vs/workbench/contrib/void/common/agentsMdPaths.ts';
 import { IRulesService } from '../void-src/out/vs/workbench/contrib/void/common/rulesService.js';
 import { ICursorIgnoreService } from '../void-src/out/vs/workbench/contrib/void/common/cursorIgnoreService.js';
 import { sendLLMMessageToProviderImplementation } from '../void-src/out/vs/workbench/contrib/void/electron-main/llmMessage/sendLLMMessage.impl.js';
@@ -90,6 +91,20 @@ suite('compiled gate modules import', () => {
 		assert.equal(typeof LLMMessageChannel, 'function');
 		assert.equal(typeof UsageMainService, 'function');
 		assert.ok(estimatePromptTokens([{ role: 'user', content: 'hi' }]) > 0);
+	});
+});
+
+suite('PLAN 7.3 item 23 — checkTurn (sendLLMMessage.impl.ts)', () => {
+	test('mid-stream error chunk surfaces as mid-stream-error', () => {
+		assert.equal(checkTurn(resolveRoute('agent'), { errorEvent: { message: 'fail' } })?.kind, 'mid-stream-error');
+	});
+});
+
+suite('PLAN 7.3 item 25 — agentsMdPaths (rulesService.ts)', () => {
+	test('ancestor dirs walk from file up to workspace root only', () => {
+		const root = 'C:/ws';
+		const dirs = agentsMdAncestorDirFsPaths('C:/ws/src/pkg/foo.ts', root);
+		assert.deepEqual(dirs.map(p => p.replace(/\\/g, '/')), ['C:/ws', 'C:/ws/src', 'C:/ws/src/pkg']);
 	});
 });
 

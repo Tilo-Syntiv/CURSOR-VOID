@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
 	MODEL_FACTS, ROUTING_TABLE, providerPrefsFor, resolveRoute, buildRequestBody, normaliseEffort,
-	parseModelSpec, featureForSubagentModel, assistantMessageForHistory, checkTurn, shouldRetry, MAX_ATTEMPTS, budgetStatus, DEFAULT_BUDGET,
+	parseModelSpec, featureForSubagentModel, assistantMessageForHistory, checkTurn, effortOneStepLower, shouldRetry, MAX_ATTEMPTS, budgetStatus, DEFAULT_BUDGET,
 	worstCaseCostUsd, checkBudgetBeforeSend, isBudgetError, BudgetCeilingError, slugFamily, PROVIDER_NAME_TO_SLUG,
 	ENDPOINT_SPEED, timingFor, agentStepEffort, HEALTH_MIN_SAMPLES, PARALLEL, healthKey, healthSample, openRouterClientOptions, retryDelayMs, RETRY_AFTER_CAP_S, QWEN_FALLBACK_MAX_TOKENS,
 	type Feature, type ModelKey, type ProviderPrefs, type BodyInput, type Effort,
@@ -419,6 +419,10 @@ suite('reasoning replay and turn checks', () => {
 	test('empty content with finish_reason "length" is flagged as reasoning eating the budget', () => {
 		assert.equal(checkTurn(resolveRoute('plan'), { finishReason: 'length', content: '' })?.kind, 'reasoning-ate-budget');
 		assert.equal(checkTurn(resolveRoute('plan'), { finishReason: 'stop', content: 'ok' }), undefined);
+	});
+	test('effortOneStepLower steps down for budget retry (PLAN §7.3 item 23)', () => {
+		assert.equal(effortOneStepLower('high'), 'medium');
+		assert.equal(effortOneStepLower('none'), undefined);
 	});
 	test('mid-stream errors and silent fallbacks are flagged', () => {
 		assert.equal(checkTurn(resolveRoute('agent'), { errorEvent: { code: 502 } })?.kind, 'mid-stream-error');
