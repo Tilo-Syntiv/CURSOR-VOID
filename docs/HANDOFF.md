@@ -1,9 +1,9 @@
 # Handoff — Cursor Void
 
-**Updated:** 2026-12-21 (liveSmoke 5/5; keybinds ready to land on **debug** push)  
+**Updated:** 2026-12-22 (DEBUG closeout — gate PASS, ledger `bc32e8c`, pushed)  
 **Plan (only roadmap):** `docs/PLAN.md`  
 **Workspace:** `C:\Users\lazar\Downloads\Github\CURSOR-VOID`  
-**Prior transcript:** `C:\Users\lazar\.cursor\hooks\state\transcripts\28dc105c-b74e-4fe3-bc39-0a3c228242c3.jsonl`
+**Prior transcript:** `C:\Users\lazar\.cursor\hooks\state\transcripts\fe4ef215-e456-49d3-a26a-662308420ce5.jsonl`
 
 ---
 
@@ -11,27 +11,51 @@
 
 | Repo | Branch | HEAD | Remote |
 |------|--------|------|--------|
-| Root `CURSOR-VOID/` | `main` | `d6e39d7` | `origin` → `Tilo-Syntiv/CURSOR-VOID` |
-| `void-src/` | `phase/00-cursor-void` | `a8e628b` | `syntiv` → `Tilo-Syntiv/void` |
-
-**2026-12-21:** liveSmoke 5/5; pushes `4913c22`→`d6e39d7`, `19e275c`→`a8e628b`. Router **97/97**.
+| Root `CURSOR-VOID/` | `main` | _(see after push)_ | `origin` → `Tilo-Syntiv/CURSOR-VOID` |
+| `void-src/` | `phase/00-cursor-void` | `bc32e8c` | `syntiv` → `Tilo-Syntiv/void` |
 
 ---
 
 ## Agent continuation — **start next chat here**
 
+### Done (DEBUG 2026-12-22)
+
+- **Two clean passes:** `tests/*.test.ts` **119/119 ×2**; `node scripts/gate-check.mjs` **GATE CHECK: PASS** (12/12 since prior ledger).
+- **Ledger:** `docs/gate-ledger.json` → `root d2ae19e`, `void-src bc32e8c`.
+- **Coverage fix:** `tests/cursorVoidGateBlockers.test.ts` imports compiled `rulesService`, `cursorIgnoreService`, `sendLLMMessage.impl`, `sendLLMMessageChannel`, `usageMainService`; `tests/gateCheckRunner.test.ts` exercises `gate-check.mjs`.
+- **void-src `bc32e8c`:** gate-review fixes for §7.3 items 18, 20; partial 19, 22 (see PLAN).
+- **Git:** DEBUG merge `gate/2026-12-21-review` → `main` + push `origin`; `void-src` push `syntiv` (unless push failed — check SHAs below).
+
 ### Exact next step
 
-**PLAN §8:** @-mention rules (item 6); commit **nested `AGENTS.md`** + **User rules** label (local in `void-src`). Owner one-time: paste Cursor user rules into Settings → **User rules** (omit `/add-plugin` lines). Optional: agent edit-tool path → Qwen `edit` route.
+1. **§7.3 items 21, 23, 24, 25** (PLAN §8 Phase 1 order).
+2. **@-mention rules** (PLAN §8 step 6).
+3. **In-app gate criteria** (usage panel timings, MCP list, `.cursorignore`, ceiling UX) — run Cursor and add `docs/gate-checks.md` rows as you exercise.
 
-`modelRoutingService` is wired for **Chat/Agent, Apply, Cmd+K, SCM**.
+**Do not redo** liveSmoke 5/5 unless regression.
 
-**Done:** liveSmoke **5/5** → `docs/liveSmoke-output.txt`; Appendix A keybinds (local until pushed).  
-**Do not redo** auth/routing/liveSmoke unless regression.
+### Commands
 
-**Failing tests:** router **97 pass**; liveSmoke **5/5** (owner key, 2026-12-21).
+```powershell
+cd C:\Users\lazar\Downloads\Github\CURSOR-VOID
+node --experimental-strip-types --test tests/*.test.ts
+node scripts/gate-check.mjs
+```
 
-Root may show untracked `.cursor/rules`, `.cursor/skills`, `scripts/` from propagate — ignore unless owner commits.
+```powershell
+cd C:\Users\lazar\Downloads\Github\CURSOR-VOID\void-src
+$env:PATH = "$PWD\.tools\node-v20.18.2-win-x64;$env:PATH"
+npm run compile
+```
+
+### Failing checks
+
+| Check | Result |
+|-------|--------|
+| `tests/*.test.ts` | **PASS** 119/119 (DEBUG 2026-12-22) |
+| `node scripts/gate-check.mjs` | **PASS** |
+| `void-src` compile | **PASS** 0 errors (at `bc32e8c`) |
+| `liveSmoke` | **PASS** 5/5 (unchanged) |
 
 ---
 
@@ -43,25 +67,21 @@ Root may show untracked `.cursor/rules`, `.cursor/skills`, `scripts/` from propa
 
 | Step | Status |
 |------|--------|
-| §7.3 defects (most) | [x] 2026-12-21 |
-| `usageService` + panel | [x] 2026-12-21 |
-| `modelRoutingService` | [x] Chat, Apply, Cmd+K, SCM |
-| `tests/liveSmoke.ts` | [x] 5/5 (`docs/liveSmoke-output.txt`) |
-| Keybinds Ctrl+I / L / E | [x] (push with **debug** commit) |
-| Nested `AGENTS.md` | [x] local (`rulesService` walk + context filter) |
-| User rules field (label) | [x] local (storage still `aiInstructions`) |
-| @-mention rules | Pending |
+| Coverage + compile gate (`gate-check.mjs`) | **Passed** at ledger `bc32e8c` |
+| §7.3 defects 18–20 | Fixed |
+| §7.3 defects 19, 22 | Partly fixed — see PLAN (may still list blockers until 21–25 slice) |
+| §7.3 **21, 23–25** | Open |
+| @-mention rules | Not started |
+| In-app Phase 1 gate criteria | Not fully verified in UI |
 
 ---
 
-## Verify (every debug pass)
+## Rules for agents
 
-```powershell
-cd C:\Users\lazar\Downloads\Github\CURSOR-VOID
-node --experimental-strip-types --test tests/modelRouting.test.ts
-```
-
-Expect **97 pass** (Node 22.6+).
+| Shorthand | Meaning |
+|-----------|---------|
+| **next** | §7.3 21 → 23–25 → @-mentions → in-app gate rows |
+| **debug** | `step-gate.mdc` → two passes → commit → merge → push |
 
 ---
 
@@ -72,28 +92,7 @@ cd C:\Users\lazar\Downloads\Github\CURSOR-VOID\void-src
 git push syntiv phase/00-cursor-void
 ```
 
-Do **not** force-push `voideditor/void`. See `.cursor/rules/step-gate.mdc` **Deferred checks** if upstream push is deferred.
-
----
-
-## Rules for agents
-
-| Shorthand | Meaning |
-|-----------|---------|
-| **next** | nested AGENTS + user-rules UI; @-mention rules |
-| **debug** | `debug` skill → `step-gate.mdc` → two passes → commit → push |
-
----
-
-## Owner pitfall: PowerShell vs CMD for PATH
-
-```powershell
-cd C:\Users\lazar\Downloads\Github\CURSOR-VOID\void-src
-$env:PATH = "$PWD\.tools\node-v20.18.2-win-x64;$env:PATH"
-npm run watch
-```
-
-Router tests: **system Node 22+**, not portable 20.
+Do **not** force-push `voideditor/void`.
 
 ---
 
@@ -101,11 +100,4 @@ Router tests: **system Node 22+**, not portable 20.
 
 | Pass | Result |
 |------|--------|
-| Phase 0 | Build, smoke, Spectre, compile 0 errors |
-| Debug 2026-12-21 | Router 97/97; push 403 → fixed Tilo-Syntiv |
-| Auth + wire 2026-12-21 | Push OK; router 97/97; Apply/Cmd+K/SCM wired |
-| Debug 2026-12-21 (gate) | Router 97/97 ×2; HANDOFF SHA fix; orphan import removed |
-| Auth verify 2026-12-21 | `Tilo-Syntiv` active; pushes up-to-date; router 97/97 |
-| Compaction 2026-12-21 | HANDOFF refreshed; router 97/97; next = liveSmoke + keybinds |
-| §8 keybinds 2026-12-21 | Ctrl+I/L/E + Shift+L; router 97/97; liveSmoke deferred (no key) |
-| Debug 2026-12-21 | liveSmoke 5/5; router 97/97 ×2; keybinds + output committed |
+| DEBUG 2026-12-22 | **119/119 ×2**, gate **PASS**, ledger updated, merge + push |

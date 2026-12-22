@@ -9,6 +9,7 @@ Personal **Cursor-on-Void** build workspace: legacy [voideditor/void](https://gi
 | `_escalation/` | Helium escalation pack (also installed to `~/.cursor-void/`) |
 | `docs/HANDOFF.md` | Agent handoff / phase status |
 | `docs/HANDOFF-CLAUDE-PLAN-REWRITE.md` | Brief for Claude Desktop to rewrite `docs/PLAN.md` |
+| `docs/CURSOR-RULES-SOURCES.md` | **Which other repos** (MISC, SITE, JARVIS-FOREVER, void, `~/.cursor`) supplied `.cursor` rules/skills here |
 
 ## Build (Windows)
 
@@ -26,6 +27,10 @@ npm install
 - Side-by-side ids: `cursor-void`, `~/.cursor-void`, `%APPDATA%\Cursor Void`, `cursor-void://`
 - Shared with Grok Build: `~/.cursor/` (rules, skills, MCP, hooks)
 - Clone-only: `~/.cursor-void/` (escalation rule, deep-fixer, `/escalate`)
+
+## Cursor rules provenance
+
+`.cursor/rules` and `.cursor/skills` include copies from **[MISC](C:\Users\lazar\Downloads\Github\MISC)** (propagate + agent hygiene), **[Filter-Hero/SITE](C:\Users\lazar\Downloads\Github\SITE)** (shop — scoped, not for `void-src` work), **[JARVIS-FOREVER](C:\Users\lazar\Downloads\Github\JARVIS-FOREVER)** (escalation / persona), plus **`cursor-void-*`** rules native to this repo. Full index: [docs/CURSOR-RULES-SOURCES.md](docs/CURSOR-RULES-SOURCES.md).
 
 ## Local Hermes (OpenRouter brains)
 

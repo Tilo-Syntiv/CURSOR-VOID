@@ -1,5 +1,9 @@
 ﻿# CURSOR-VOID
 
+**This repo:** `C:\Users\lazar\Downloads\Github\CURSOR-VOID` — not Filter-Hero/SITE.
+
+**Cursor rules from other repos:** [docs/CURSOR-RULES-SOURCES.md](docs/CURSOR-RULES-SOURCES.md) lists **MISC**, **SITE**, **JARVIS-FOREVER**, **voideditor/void**, and `~/.cursor`. Void work uses `cursor-void-skills-and-verify.mdc`; SITE/Filter Hero rules are inherited and apply only to shop tasks.
+
 ## Stack
 
 Package manager: **TBD** (see lockfile).

@@ -1,5 +1,5 @@
 ---
-description: Cursor Void / void-src — skills and verify for this monorepo (not Filter Hero pnpm scripts)
+description: Cursor Void / void-src — skills and verify for this monorepo (not Filter Hero pnpm scripts). Provenance of copied rules — docs/CURSOR-RULES-SOURCES.md
 globs: docs/**,tests/**,void-src/**,package.json
 alwaysApply: false
 ---
@@ -23,9 +23,10 @@ Read the skill file before using the tool.
 
 ```powershell
 cd C:\Users\lazar\Downloads\Github\CURSOR-VOID
-node --experimental-strip-types --test tests/modelRouting.test.ts
+node --experimental-strip-types --test tests/*.test.ts
+node scripts/gate-check.mjs
 ```
 
-Optional when `void-src` changed: `npm run compile` or `[watch-client] Finished compilation with 0 errors` per `void-src/AGENTS.md`.
+`gate-check.mjs` must print **GATE CHECK: PASS**: every source file changed since the last gate is covered by a test or by a **pass** row in `docs/gate-checks.md` (see [step-gate.mdc](step-gate.mdc)). When `void-src` changed, compiling with **0 errors** is required (`npm run compile`, or `[watch-client] Finished compilation with 0 errors` per `void-src/AGENTS.md`).
 
 Handoff: update `docs/HANDOFF.md` **Agent continuation** when context ≥70% or phase slice ends.
