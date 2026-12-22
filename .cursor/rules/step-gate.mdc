@@ -18,12 +18,19 @@ Product roadmap: `docs/PLAN.md`. Exact next work: `docs/HANDOFF.md` (do not skip
 
 1. **Pass 1:** Run every check listed in `.cursor/rules/cursor-void-skills-and-verify.mdc` (and any step-specific checks in `docs/HANDOFF.md`). Fix everything.
 2. **Pass 2:** Run the **full same set** again from the top with **no edits in between**.
+   After pass 2 is clean, run `node scripts/gate-check.mjs --update-ledger` and commit `docs/gate-ledger.json` with the closeout, so the next gate starts from here.
 3. If pass 2 fails, fix and restart at pass 1.
 4. A check that cannot run (missing credential, blocked tool, owner-only action) is a **fail**. Only the owner may defer; record deferrals under **Deferred checks** below.
 
 ### Every debug pass (Cursor Void)
 
-- `node --experimental-strip-types --test tests/modelRouting.test.ts` — **97 pass** (Node 22.6+, from repo root).
+A pass must touch the new code. Old tests passing proves nothing about code they never run.
+
+- `node --experimental-strip-types --test tests/*.test.ts` — all pass (Node 22.6+, from repo root); the router suite is **97**.
+- `node scripts/gate-check.mjs` — must print **GATE CHECK: PASS** (exit 0). It lists every source file changed since the last passed gate (`docs/gate-ledger.json`, in both `CURSOR-VOID` and `void-src`) and fails unless each one is covered by a test in `tests/` or by a **pass** row in `docs/gate-checks.md` dated on or after its last change. It also fails on any failing check row and on any open `docs/PLAN.md` §7.3 defect marked **blocks the gate**.
+- **Exercise each uncovered file, then record it.** Run the changed function or code path on realistic input (on Windows include `\r\n` line endings, a BOM and Windows paths; for app code, run the app and do the thing) and add a row to `docs/gate-checks.md` with the input and what you saw. Reading the source is not a check. Prefer moving pure logic into a pure module with a test in `tests/`, so the next gate covers it automatically.
+- When `void-src` changed: compile with **0 errors** (`npm run compile`, or `[watch-client] Finished compilation with 0 errors`). Required, not optional.
+- A check that finds a bug is a **fail**: log it in `docs/PLAN.md` §7.3 (file, defect, effect, fix) and fix it before pass 2.
 - `pnpm verify:handoff` when the script exists; otherwise HANDOFF **Agent continuation** and **Exact next steps** must match `docs/PLAN.md` §8 order (no skipped Phase 1 gates).
 - **Issues / handoff hygiene:** Grep `docs/HANDOFF.md` and any project issues doc — never full-read huge logs. Log bugs with **Do / Do NOT / Files / Verify** before commit when the project uses an issues log.
 - **Dead-code scan:** old / duplicate / orphan files touched in the gate — prove unused before delete; if unsure, keep and say so in the pass log.
@@ -51,4 +58,4 @@ Editing the repo does **not** commit, merge, or push. See `git-manual-closeout.m
 
 ## Filter Hero shop rules in this repo
 
-Rules and skills copied from `SITE` (Filter Hero) apply only when working on that stack (pnpm `verify:store`, Stripe, Supabase, etc.). For Cursor Void / `void-src`, use `cursor-void-skills-and-verify.mdc` instead.
+Rules and skills copied from **`SITE`** ([Filter-Hero/SITE](C:\Users\lazar\Downloads\Github\SITE)) and **MISC** ([bulk propagate](C:\Users\lazar\Downloads\Github\MISC)) are listed in [docs/CURSOR-RULES-SOURCES.md](../../docs/CURSOR-RULES-SOURCES.md). Filter Hero rules apply only when working on that stack (pnpm `verify:store`, Stripe, Supabase, etc.). For Cursor Void / `void-src`, use `cursor-void-skills-and-verify.mdc` instead.
