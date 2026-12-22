@@ -11,8 +11,8 @@
 
 | Repo | Branch | HEAD | Remote |
 |------|--------|------|--------|
-| Root `CURSOR-VOID/` | `main` | _(see after push)_ | `origin` → `Tilo-Syntiv/CURSOR-VOID` |
-| `void-src/` | `phase/00-cursor-void` | `bc32e8c` | `syntiv` → `Tilo-Syntiv/void` |
+| Root `CURSOR-VOID/` | `main` | `5e7139a` | `origin/main` **matches** |
+| `void-src/` | `phase/00-cursor-void` | `bc32e8c` | `syntiv/phase/00-cursor-void` **matches** |
 
 ---
 
@@ -24,7 +24,7 @@
 - **Ledger:** `docs/gate-ledger.json` → `root d2ae19e`, `void-src bc32e8c`.
 - **Coverage fix:** `tests/cursorVoidGateBlockers.test.ts` imports compiled `rulesService`, `cursorIgnoreService`, `sendLLMMessage.impl`, `sendLLMMessageChannel`, `usageMainService`; `tests/gateCheckRunner.test.ts` exercises `gate-check.mjs`.
 - **void-src `bc32e8c`:** gate-review fixes for §7.3 items 18, 20; partial 19, 22 (see PLAN).
-- **Git:** DEBUG merge `gate/2026-12-21-review` → `main` + push `origin`; `void-src` push `syntiv` (unless push failed — check SHAs below).
+- **Git:** Merged `gate/2026-12-21-review` → `main`; pushed `origin/main` `5e7139a`; `void-src` `bc32e8c` → `syntiv`.
 
 ### Exact next step
 
@@ -100,4 +100,4 @@ Do **not** force-push `voideditor/void`.
 
 | Pass | Result |
 |------|--------|
-| DEBUG 2026-12-22 | **119/119 ×2**, gate **PASS**, ledger updated, merge + push |
+| DEBUG 2026-12-22 | **119/119 ×2**, gate **PASS**, ledger `1a5dee0`→`5e7139a`, merge + push |
