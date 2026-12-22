@@ -1,6 +1,6 @@
 # Handoff — Cursor Void
 
-**Updated:** 2026-12-22 (DEBUG closeout — `main` `c4eadff`, void-src `2bd4976`, pushed)  
+**Updated:** 2026-12-22 (DEBUG — terminal-first verify docs, `main` `4ea5897`+ledger, pushed)  
 **Plan (only roadmap):** `docs/PLAN.md`  
 **Workspace:** `C:\Users\lazar\Downloads\Github\CURSOR-VOID`  
 **Prior transcript:** this chat (Phase 1 §7.3 21–25 + @-mentions + DEBUG)
@@ -11,10 +11,10 @@
 
 | Repo | Branch | HEAD | Remote |
 |------|--------|------|--------|
-| Root `CURSOR-VOID/` | `main` | `c4eadff` | `origin/main` **matches** |
+| Root `CURSOR-VOID/` | `main` | `7808a22` | `origin/main` **matches** |
 | `void-src/` | `phase/00-cursor-void` | `2bd4976` | `syntiv/phase/00-cursor-void` **matches** |
 
-**Ledger:** `docs/gate-ledger.json` → root `f492e18` → closeout at `c4eadff`, void-src `2bd4976`.
+**Ledger:** `docs/gate-ledger.json` → root `4ea5897`, void-src `2bd4976` (at `7808a22`).
 
 ---
 
