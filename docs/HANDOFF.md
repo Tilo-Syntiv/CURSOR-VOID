@@ -1,6 +1,6 @@
 # Handoff — Cursor Void
 
-**Updated:** 2026-12-26 22:07 (MCP skipped by owner; SidebarChat Context Usage pass; tests 154/154; gate-check PASS; **uncommitted**)  
+**Updated:** 2026-12-26 22:13 (DEBUG closeout; root `c830c8b`; void-src `75f9905`; ledger bumped; MCP 13/13 still open)  
 **Plan (only roadmap):** `docs/PLAN.md`  
 **Workspace:** `C:\Users\lazar\Downloads\Github\CURSOR-VOID`  
 
@@ -10,12 +10,12 @@
 
 | Repo | Branch | HEAD | Remote |
 |------|--------|------|--------|
-| Root `CURSOR-VOID/` | `main` | `048e39b` | check `origin/main` before any push |
-| `void-src/` | `phase/00-cursor-void` | `93c2dca` | check remote before any push |
+| Root `CURSOR-VOID/` | `main` | `c830c8b` | check `origin/main` before any push |
+| `void-src/` | `phase/00-cursor-void` | `75f9905` | check remote before any push |
 
-**Ledger:** `docs/gate-ledger.json` → root **`4ea5897`**, void-src **`2bd4976`**.
+**Ledger:** `docs/gate-ledger.json` → root **`c830c8b`**, void-src **`75f9905`**.
 
-**Working tree:** Large **uncommitted** slice on `main` (root docs/tests) + **void-src** dirty (see below). Ledger **not** bumped.
+**Working tree:** DEBUG slice committed. Untracked inherited rules/skills and Hermes scripts left untracked.
 
 ---
 
@@ -30,7 +30,7 @@
 | **Tests** | `tests/brainBackend.test.ts`, `tests/contextUsage.test.ts`, updates to `gateCoveragePhase1.test.ts`, `modelRouting.test.ts` |
 | **Docs** | `README.md` (brain section), this HANDOFF |
 
-**Default Ollama tags** (env overrides in `README.md`): agent → `qwen3.5:9b`, plan/debug → `qwen3.5:9b`, coder → `qwen3-coder:30b`.
+**Default Ollama tags** (env overrides in `README.md`): agent → `qwen3.5:9b`, plan/debug → `qwen3.5:9b`, coder → `qwen2.5-coder:14b`.
 
 ### Ollama models — status (2026-12-23)
 
@@ -179,8 +179,8 @@ Owner said skip the MCP part and continue. No commit, merge, or push (owner did 
 
 **Exact next step**
 1. Read this file and restate it before editing.
-2. If the owner wants Phase 1 closed: finish MCP auth without SITE secrets, start iClone Plugins → mc-iclone8-mcp → Start, re-run `mcpListToolsGate.ts` to **13/13**.
-3. If the owner says **debug**: two clean passes → commit → merge → push. Do not commit until that word.
+2. Phase 1 remains open until MCP **13/13**: owner OAuth for slack/airtable/klaviyo/stripe/resend, iClone Plugins → mc-iclone8-mcp → Start, then `mcpListToolsGate.ts`. SITE secrets stay in SITE.
+3. Ollama latency diagnosis from 2026-12-23 is still after closeout and does not block this DEBUG.
 
 ### DEBUG verify (fast vs full)
 
@@ -227,7 +227,7 @@ node ./node_modules/gulp/bin/gulp.js compile-client
 |------|--------|
 | Phase 0 | **Closed** |
 | Phase 1 in-app | **Next** — MCP 13/13 still open (owner skipped this chat). gate-check **PASS**. optional usage SQLite |
-| Pre-launch Ollama + context meter | **Built, uncommitted** |
+| Pre-launch Ollama + context meter | **Landed** `c830c8b` / `75f9905` |
 
 ---
 
@@ -253,3 +253,4 @@ node ./node_modules/gulp/bin/gulp.js compile-client
 | **2026-12-26 20:21** context handoff | Stopped mid OAuth. Airtable login opened, no token. SITE keys not copied. Next: recompile mcpOAuth, finish OAuth/iClone, SidebarChat row, two clean passes |
 | **2026-12-26 22:01** continuation | mcpOAuth 4/4; compile-client 0 errors; MCP 7/13; tests 153/154; gate FAIL SidebarChat; iClone launched, 8766 down; OAuth not started |
 | **2026-12-26 22:07** MCP skipped | In-app Context Usage pass; tests 154/154 ×2; gate-check PASS ×2; uncommitted |
+| **2026-12-26 22:13** DEBUG | Pass 1: buildreact + compile-client 0 errors; 154/154; GATE CHECK PASS. Pass 2: 154/154; GATE CHECK PASS. Commits `c830c8b` / `75f9905`; ledger bumped. MCP 13/13 still open. |
