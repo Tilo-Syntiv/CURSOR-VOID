@@ -1,10 +1,10 @@
 # Handoff — Cursor Void
 
-**Updated:** 2026-12-27 13:40 (debug closeout still open; owner asked for a handoff to finish; tests 156/156 and gate-check PASS reconfirmed; no commit)  
+**Updated:** 2026-12-27 13:45 (DEBUG closeout landed locally; two clean passes; ledger bumped; push `origin` pending this turn; Phase 2 not started)  
 **Plan (only roadmap):** `docs/PLAN.md`  
 **Workspace:** `C:\Users\lazar\Downloads\Github\CURSOR-VOID`
 
-**Start here.** Follow **Current handoff — 2026-12-27 13:40**. Older **Exact next step** blocks below are archive.
+**Start here.** Follow **Current handoff — 2026-12-27 13:45**. Older **Exact next step** blocks below are archive.
 
 ---
 
@@ -12,53 +12,40 @@
 
 | Repo | Branch | HEAD | Remote |
 |------|--------|------|--------|
-| Root `CURSOR-VOID/` | `main` | `be69823` | `origin` is `Tilo-Syntiv/CURSOR-VOID`; `origin/main` matches `be69823` |
-| `void-src/` | `phase/00-cursor-void` | `75f9905` | Lives as the `CURSOR-VOID` gitlink. Do not treat `syntiv` (`Tilo-Syntiv/void`) as this project. `origin` (`voideditor/void`) 403 deferred |
+| Root `CURSOR-VOID/` | `main` | `052016e` (ledger). Work commit `4e83f8c` | `origin` is `Tilo-Syntiv/CURSOR-VOID`. Local `main` is ahead of `origin/main` (`be69823`) until this DEBUG push |
+| `void-src/` | `phase/00-cursor-void` | `17f718b` | Lives as the `CURSOR-VOID` gitlink. Do not treat `syntiv` (`Tilo-Syntiv/void`) as this project. `origin` (`voideditor/void`) 403 deferred. Not pushed to `syntiv` |
 
-**Ledger:** `docs/gate-ledger.json` → root **`c830c8b`**, void-src **`75f9905`**, passed **2026-12-26**.
+**Ledger:** `docs/gate-ledger.json` → root **`4e83f8c`**, void-src **`17f718b`**, passed **2026-12-27**. Ledger commit **`052016e`**.
 
-**Working tree (2026-12-27 13:40):** root `main...origin/main` at `be69823`. Local uncommitted edits: `docs/HANDOFF.md`, `docs/PLAN.md`, `docs/gate-checks.md`, `tests/mcpListToolsGate.ts`, `.cursor/rules/step-gate.mdc`, untracked `tests/usagePanel.test.ts`. `void-src` dirty: `UsagePanel.tsx` at `75f9905`, tracking `syntiv/phase/00-cursor-void`. Untracked inherited rules/skills and Hermes scripts left untracked. Owner already said **debug** in the prior chat; this handoff is so the next chat can finish that closeout.
+**Working tree (2026-12-27 13:45):** root `main` at `052016e`, ahead of `origin/main`. `void-src` clean at `17f718b`, ahead of `syntiv/phase/00-cursor-void` by 1; do not push `syntiv`. Untracked inherited rules/skills and Hermes scripts left untracked.
 
 ---
 
-## Current handoff — 2026-12-27 13:40
+## Current handoff — 2026-12-27 13:45
 
-Owner asked this chat: continue where you left off but create a handoff to finish. Prior chat in this thread was authorized with **debug**. Debug closeout was not completed here: no two paired clean passes, no ledger bump, no commit, no merge, no push. Restated the 13:39 handoff and `docs/PLAN.md` §8 before this rewrite. Re-ran root tests and gate-check. Re-read the live usage SQLite. SITE secrets were not copied. Do not print secret values. `void-src` was not pushed to `syntiv`. Phase 2 was not started.
+Owner said **debug**. This chat ran the step gate: two clean passes, ledger update, commits. Root is already `main`, so no merge. SITE secrets were not copied. Do not print secret values. `void-src` was not pushed to `syntiv`. Phase 2 was not started. A concurrent 13:40 handoff asked a later chat to finish debug; this chat completed that closeout locally.
 
 **Done**
-- Root `main` `be69823` = `origin/main`. `void-src` `75f9905`. Ledger `c830c8b` / `75f9905`, passed 2026-12-26.
-- PLAN 7.3 item **27** is marked **Fixed**. PLAN §8 afternoon gate result is **passed**. `UsagePanel.tsx` exports `RecentCallsTable` with Provider and Total columns. Untracked `tests/usagePanel.test.ts` covers the live-style row and null dashes.
-- Live log `%APPDATA%\code-oss-dev\usage\openrouter-usage.sqlite` still has **1** `usage_log` row: feature `agent`, model `meta/muse-ember-1.1`, provider `Google`, cost `0.00024157`, TTFT **1581**, total **1619**. No duplicate retry rows.
-- `docs/gate-checks.md` has a later **pass** row: in-app Recent calls showed provider `Google`, TTFT **1581ms**, Total **1619ms**. MCP Phase 1 required set recorded **7/7**.
-- This chat, 2026-12-27 13:40: `tests/*.test.ts` **156/156**, including UsagePanel **2/2**. `node scripts/gate-check.mjs` printed **GATE CHECK: PASS** (`1 changed source files; 1 covered`). Exit 0.
+- Pass 1 full verify: `tests/*.test.ts` **156/156** (UsagePanel **2/2**). `gate-check.mjs` **PASS**. MCP Phase 1 required **7/7** (voicestudio 20, Squarespace 27, gemini-docs 2, figma 2, sketchfab 4, constant-contact 5, unlayer 14). `npm run buildreact` then `compile-client` **0 errors** at 13:43. `out/main.js` and `out/vs/platform/environment/node/userDataPath.js` exist after that compile. Compiled usage bundle has Provider, TTFT, and Total headers.
+- Pass 2, no edits: **156/156**, **GATE CHECK: PASS**, MCP **7/7**. Compile skipped on pass 2 per the full-verify table.
+- Commits: `void-src` `17f718b` on `phase/00-cursor-void`. Root `4e83f8c` DEBUG work. Root `052016e` ledger `4e83f8c` / `17f718b`.
+- Inherited untracked rules/skills, `docs/CURSOR-RULES-SOURCES.md`, and Hermes scripts were left untracked.
 
 **Half done**
-- Debug closeout is unfinished. The prior **debug** authorization still stands for the next chat: two clean passes, ledger update, commit, merge if needed, push `CURSOR-VOID` `origin` only, confirm local `main` = `origin/main`.
-- `void-src` changed (`UsagePanel.tsx`). Pass 1 needs a full verify: `npm run buildreact`, then `compile-client` with **0 errors**. A previous `compile-client` run of `clean-out` left `out/` incomplete (`userDataPath.js` missing, `ERR_MODULE_NOT_FOUND` on launch). If `out/` is incomplete, run full `npm run compile` in `void-src` with Node 20.18.2.
-- This agent did not personally screenshot the post-fix panel. The pass row and PLAN item 27 status came from a later concurrent chat. If the panel check is reopened, Computer Use is last resort because the panel has no CLI path. Do not let Ctrl+Alt+U hit Grok Build instead of Cursor Dev.
-- Ledger still `c830c8b` / `75f9905`. Do not run `--update-ledger` until two clean passes are in a row.
-- Uncommitted files listed above must stay until the debug commit. Do not commit inherited untracked rules/skills, `docs/CURSOR-RULES-SOURCES.md`, or Hermes scripts (`scripts/merge-hermes-cursor-void-config.py`, `scripts/setup-hermes-cursor-void.mjs`).
+- Push of `CURSOR-VOID` `origin` is the remaining DEBUG step this turn. Confirm local `main` = `origin/main` after that push.
 - `liveSmoke.ts` was not re-run; last **5/5** on 2026-12-21. Skip unless OpenRouter regression.
 - Live usage log still has the one Agent row. Apply, Cmd+K, and commit-message routes were not re-sent. PLAN leftovers, not current gate blockers.
 - `.cursorignore` is checked for read, list, file search, and text search. Edit/create/delete tools are still unchecked (PLAN feature 17 / defect 11).
 - Health samples recorded for chat only.
 - Pasting existing user rules into the User rules field is still the owner's one-time step.
-- Deferred MCP servers stay off: slack, airtable, klaviyo, stripe, resend, mc-iclone8-mcp. Do not add or OAuth them unless the owner asks.
+- Deferred MCP servers stay off: slack, airtable, klaviyo, stripe, resend, mc-iclone8-mcp.
 - Do not start Phase 2 unless the owner asks.
 
 **Exact next step**
-1. Read this file and `docs/PLAN.md` §8. Restate before editing. This chat was opened from the handoff.
-2. Finish the already-authorized **debug** closeout. Load `debug` → `.cursor/rules/step-gate.mdc` → `project-step-gate`.
-3. Pass 1, full verify because `void-src` changed:
-   - Root tests: `node --experimental-strip-types --test tests/*.test.ts` (Node 22 from `C:\Program Files\nodejs`).
-   - `node scripts/gate-check.mjs` must print **GATE CHECK: PASS**.
-   - `node --experimental-strip-types tests/mcpListToolsGate.ts` must keep Phase 1 required **7/7**. Do not add deferred MCPs.
-   - In `void-src`, Node 20.18.2 on PATH: `npm run buildreact`, then `node ./node_modules/gulp/bin/gulp.js compile-client` with **0 errors**. If launch files are missing under `out/`, run full `npm run compile`.
-   - Re-read the usage SQLite only if a new live check is needed. Do not print secrets.
-4. Fix any fail, then restart pass 1. Pass 2: same full set with **no edits** between the passes. Fast pass 2 may skip compile only if `void-src` SHA is unchanged after pass 1 and the HANDOFF debug table allows it; `UsagePanel.tsx` is still dirty, so pass 1 compile stays required.
-5. After two clean passes: `node scripts/gate-check.mjs --update-ledger`, then commit `docs/gate-ledger.json` with the closeout. Commit root on `main`. Commit `void-src` on `phase/00-cursor-void` locally so the gitlink can move. Merge is not needed if root is already `main`.
-6. Push **only** `CURSOR-VOID` `origin` (`Tilo-Syntiv/CURSOR-VOID`). Do not push `void-src` to `syntiv`, `Tilo-Syntiv/void`, or `voideditor/void`. Confirm local `main` = `origin/main`.
-7. Update this file after the closeout. Do not start Phase 2. When you stop, update `docs/HANDOFF.md`.
+1. Read this file and `docs/PLAN.md` §8. Restate before editing.
+2. If `origin/main` does not yet match local `main`, push **only** `CURSOR-VOID` `origin`. Do not push `void-src` to `syntiv`, `Tilo-Syntiv/void`, or `voideditor/void`.
+3. Wait for the owner. Finish Phase 1 leftovers only if asked. Do not start Phase 2 unless the owner asks.
+4. When you stop, update `docs/HANDOFF.md`.
 
 **Commands**
 
@@ -96,11 +83,10 @@ node scripts/gate-check.mjs --update-ledger
 Usage log path: `%APPDATA%\code-oss-dev\usage\openrouter-usage.sqlite`
 
 **Failing tests / checks (last verified)**
-- No failing automated tests. This chat, 2026-12-27 13:40: `tests/*.test.ts` **156/156**, `gate-check.mjs` **PASS**.
-- PLAN §8 Phase 1 gate: **passed** 2026-12-27 afternoon. Item 27 **Fixed**.
-- Debug closeout itself is the open work: two clean passes, ledger, commit, push `origin` only. Not a failing test.
-- `tests/mcpListToolsGate.ts`: last recorded Phase 1 required **7/7** (2026-12-27 afternoon). Not re-run in this 13:40 handoff chat.
-- `void-src` compile: last recorded `compile-client` **0 errors** after `buildreact` (2026-12-27 13:23). A later full `npm run compile` restored `out/` after a broken `clean-out`. Re-run compile on debug pass 1 because `UsagePanel.tsx` is still dirty.
+- No failing automated tests. DEBUG pass 2, 2026-12-27 13:43: `tests/*.test.ts` **156/156**, `gate-check.mjs` **PASS**.
+- PLAN §8 Phase 1 gate: **passed** 2026-12-27 afternoon. Item 27 **Fixed**. DEBUG closeout commits landed locally.
+- `tests/mcpListToolsGate.ts`: Phase 1 required **7/7** on both DEBUG passes (2026-12-27 13:43).
+- `void-src` `compile-client`: **0 errors** after `buildreact` (2026-12-27 13:43). `userDataPath.js` present after that compile.
 - Unverified leftovers, not currently failing tests: live Apply/Cmd+K/commit log rows; `.cursorignore` on edit/create/delete; health samples outside chat; `liveSmoke.ts` not re-run (last **5/5** on 2026-12-21).
 - Ollama smokes: 9b **232 s**; 30b unfinished. Do not swap defaults without the owner's OK.
 
@@ -108,7 +94,11 @@ Usage log path: `%APPDATA%\code-oss-dev\usage\openrouter-usage.sqlite`
 
 ## Archive — previous chats
 
-Older **Exact next step** blocks in this archive are superseded by **Current handoff — 2026-12-27 13:40**.
+Older **Exact next step** blocks in this archive are superseded by **Current handoff — 2026-12-27 13:45**.
+
+### Handoff to finish debug — 2026-12-27 13:40 — **archive**
+
+Owner asked a concurrent chat to continue leftover debug and create a handoff to finish. That chat reconfirmed tests **156/156** and gate-check **PASS**, left the tree uncommitted, and opened a follow-up prompt. This 13:45 DEBUG closeout superseded that unfinished state.
 
 ### Compaction handoff — 2026-12-27 13:38 — **archive**
 
@@ -274,9 +264,9 @@ node ./node_modules/gulp/bin/gulp.js compile-client
 
 | Check | Result |
 |-------|--------|
-| `tests/*.test.ts` | **156/156** (2026-12-27 13:35) |
-| `node scripts/gate-check.mjs` | **PASS** (2026-12-27 13:35) |
-| `void-src` `compile-client` | **PASS** 0 errors (2026-12-27 13:23, after `buildreact`) |
+| `tests/*.test.ts` | **156/156** (2026-12-27 13:43, DEBUG pass 2) |
+| `node scripts/gate-check.mjs` | **PASS** (2026-12-27 13:43, DEBUG pass 2) |
+| `void-src` `compile-client` | **PASS** 0 errors (2026-12-27 13:43, after `buildreact`) |
 | `tests/brainBackend.test.ts` | **PASS** |
 | `tests/contextUsage.test.ts` | **PASS** 6/6 (incl. ContextUsageMeter render) |
 | `tests/mcpListToolsGate.ts` | Phase 1 required **7/7** (2026-12-27). Deferred servers stay off the Phase 1 gate |
@@ -294,6 +284,7 @@ node ./node_modules/gulp/bin/gulp.js compile-client
 | Phase 0 | **Closed** |
 | Phase 1 in-app | **Passed** 2026-12-27 13:35 — MCP 7/7, live usage row, panel shows TTFT and total time |
 | Pre-launch Ollama + context meter | **Landed** `c830c8b` / `75f9905` |
+| Phase 1 DEBUG closeout | **Landed locally** `4e83f8c` / `17f718b`; ledger `052016e` |
 
 ---
 
@@ -302,7 +293,7 @@ node ./node_modules/gulp/bin/gulp.js compile-client
 | Shorthand | Meaning |
 |-----------|---------|
 | **debug** / **run debug** | Two clean passes → gate rows → commit → merge → push `origin` (`Tilo-Syntiv/CURSOR-VOID`) (`step-gate.mdc`) |
-| **next** | Wait for the owner. **debug** still required to commit. Finish Phase 1 leftovers only if asked. Do not start Phase 2 unless the owner asks |
+| **next** | Wait for the owner. Finish Phase 1 leftovers only if asked. Do not start Phase 2 unless the owner asks |
 
 ---
 
@@ -331,3 +322,4 @@ node ./node_modules/gulp/bin/gulp.js compile-client
 | **2026-12-27 13:38** compaction handoff | Compaction at 93%. Same SHA and uncommitted tree. Owner asked what Phase 1 leftovers remain. Previous task stopped. Next chat waits for the owner. |
 | **2026-12-27 13:39** handoff chat | Restated 13:38. Git SHAs confirmed. Owner did not say **debug** or ask to finish Phase 1 leftovers. No leftover checks, Phase 2, commit, merge, or push. Waiting for the owner. |
 | **2026-12-27 13:40** handoff to finish | Owner asked to continue leftover debug and create a handoff to finish. Tests 156/156. gate-check PASS. Usage log still 1 Agent row. No two-pass debug closeout, ledger bump, commit, merge, or push. Next chat finishes authorized debug. |
+| **2026-12-27 13:45** DEBUG | Pass 1: buildreact + compile-client 0 errors; 156/156; GATE CHECK PASS; MCP 7/7. Pass 2: 156/156; GATE CHECK PASS; MCP 7/7. Commits `4e83f8c` / `17f718b`; ledger `052016e`. Push `origin` only. Do not push `syntiv`. |

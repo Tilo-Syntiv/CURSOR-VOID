@@ -16,7 +16,7 @@
 - Of 42 reference features (the original 41 plus background agents), 3 are done (Cmd+K and checkpoints from legacy Void, and the agent panel shortcuts added on 2026-12-21), 3 more are partly there in legacy Void, and Phase 0–1 work has added partial versions of 5 (project rules, user rules and `AGENTS.md`, MCP config, `.cursorignore`, the usage panel). Tab is not counted, since it is removed.
 - **The app builds** (Phase 0, `5bedbca`: Spectre libraries and the Windows SDK installed, `Cursor.exe` produced). A 2026-12-27 review watched one live Agent chat, then opened the usage panel and saw the logged row.
 - **Helium config added: yes. Helium routing written and tested: yes. Router enforced in the app: partly.** Since 2026-12-21 the app sends chat, Apply, Cmd+K and commit messages through the router (97 router tests pass), but there is no Plan/Debug mode or subagent tool yet, so nothing reaches Helium at runtime.
-- **Phase 0 is closed. Phase 1 gate passed 2026-12-27 afternoon** (Section 8). Owner decision that day: do not add the remaining MCP servers; Phase 1 MCP is the seven servers that already list tools. Defects 19, 22, and 27 are fixed. The live smoke test passed 5/5 on your key (2026-12-21). Commit only if the owner says **debug**.
+- **Phase 0 is closed. Phase 1 gate passed 2026-12-27 afternoon** (Section 8). Owner decision that day: do not add the remaining MCP servers; Phase 1 MCP is the seven servers that already list tools. Defects 19, 22, and 27 are fixed. The live smoke test passed 5/5 on your key (2026-12-21). DEBUG closeout landed 2026-12-27 (`4e83f8c` / `17f718b`).
 - Latency is planned end to end (Section 3.8): adaptive thinking effort, patches as small search/replace blocks, parallel tool calls and edits, a slimmer prompt, health-aware routing and streaming, with p50 targets the usage panel measures.
 - OpenRouter research changed the wiring: Ember's reasoning is always on and defaults to maximum effort, so every Ember request must set a lower effort; Ember accepts only automatic tool choice; Helium must avoid its slow flex and costly priority endpoints; and Qwen must go to Amazon Bedrock without reasoning or JSON-format parameters (Section 3).
 - Of the defects in Section 7.3, items 1–27 are recorded fixed after later runs, including item 27 on 2026-12-27. Item 11 remains applied to read, list, file search, and text search; edit, create, and delete tools are still to check.
@@ -419,7 +419,7 @@ In practice: install the "MSVC Spectre-mitigated libs" component for the x64 too
 9. Latency basics (Section 3.8): stream every response, log time to first token and total time for every request, feed health samples (Section 3.8) back to the router for health-aware routing, and warm the OpenRouter connection at startup.
 
 
-**Status at the 2026-12-27 gate review** (owner: do not add the other MCPs; close Phase 1 on the servers that already list tools. Root `be69823`, void-src `75f9905`, ledger `c830c8b` / `75f9905`. The 2026-12-21 table below is archive.):
+**Status at the 2026-12-27 gate review** (owner: do not add the other MCPs; close Phase 1 on the servers that already list tools. DEBUG closeout root `4e83f8c`, void-src `17f718b`, ledger `4e83f8c` / `17f718b`. The 2026-12-21 table below is archive.):
 
 | Step | Status |
 |---|---|
@@ -435,7 +435,7 @@ In practice: install the "MSVC Spectre-mitigated libs" component for the x64 too
 
 **Gate result (2026-12-27, earlier the same day): not passed.** MCP Phase 1 required set **7/7**. Live usage log had **1** row. Usage panel showed TTFT, cost, and model, but not total time or provider (Section 7.3, item 27).
 
-**Gate result (2026-12-27 afternoon): passed.** Item 27 fixed. `buildreact` then `compile-client` **0 errors**. `tests/*.test.ts` **156/156**. `gate-check.mjs` **PASS**. Usage panel Recent calls showed provider `Google`, TTFT **1581ms**, Total **1619ms**. MCP Phase 1 required set **7/7** (voicestudio 20, Squarespace 27, gemini-docs 2, figma 2, sketchfab 4, constant-contact 5, unlayer 14). `liveSmoke.ts` was not re-run; last result **5/5** on 2026-12-21. The live log still has the one Agent row; Apply, Cmd+K, and commit-message routes were not re-sent this chat. `.cursorignore` remains checked for read, list, and search; edit/create/delete tools are still unchecked (feature 17). Do not start Phase 2 in this chat. Commit only if the owner says **debug**.
+**Gate result (2026-12-27 afternoon): passed.** Item 27 fixed. `buildreact` then `compile-client` **0 errors**. `tests/*.test.ts` **156/156**. `gate-check.mjs` **PASS**. Usage panel Recent calls showed provider `Google`, TTFT **1581ms**, Total **1619ms**. MCP Phase 1 required set **7/7** (voicestudio 20, Squarespace 27, gemini-docs 2, figma 2, sketchfab 4, constant-contact 5, unlayer 14). `liveSmoke.ts` was not re-run; last result **5/5** on 2026-12-21. The live log still has the one Agent row; Apply, Cmd+K, and commit-message routes were not re-sent this chat. `.cursorignore` remains checked for read, list, and search; edit/create/delete tools are still unchecked (feature 17). Do not start Phase 2 in this chat. DEBUG closeout landed 2026-12-27 (`4e83f8c` / `17f718b`).
 
 **Archive — status at the 2026-12-21 gate review** (`void-src` up to `a8e628b` plus Cursor's uncommitted fixes for 6–9 and 18–22, rechecked that evening; the app was not run):
 
