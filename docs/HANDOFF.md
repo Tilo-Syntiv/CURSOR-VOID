@@ -1,6 +1,6 @@
 # Handoff — Cursor Void
 
-**Updated:** 2026-12-27 13:46 (DEBUG closeout pushed; local `main` = `origin/main` `2e13937`; Phase 2 not started)  
+**Updated:** 2026-12-27 13:46 (DEBUG closeout pushed; local `main` = `origin/main` `e9d1c10`; Phase 2 not started)  
 **Plan (only roadmap):** `docs/PLAN.md`  
 **Workspace:** `C:\Users\lazar\Downloads\Github\CURSOR-VOID`
 
@@ -12,23 +12,23 @@
 
 | Repo | Branch | HEAD | Remote |
 |------|--------|------|--------|
-| Root `CURSOR-VOID/` | `main` | `2e13937` | `origin` is `Tilo-Syntiv/CURSOR-VOID`; `origin/main` matches `2e13937` |
+| Root `CURSOR-VOID/` | `main` | `e9d1c10` | `origin` is `Tilo-Syntiv/CURSOR-VOID`; `origin/main` matches `e9d1c10` |
 | `void-src/` | `phase/00-cursor-void` | `17f718b` | Lives as the `CURSOR-VOID` gitlink. Do not treat `syntiv` (`Tilo-Syntiv/void`) as this project. `origin` (`voideditor/void`) 403 deferred. Not pushed to `syntiv` |
 
-**Ledger:** `docs/gate-ledger.json` → root **`4e83f8c`**, void-src **`17f718b`**, passed **2026-12-27**. Ledger commit **`052016e`**. HANDOFF sync **`2e13937`**.
+**Ledger:** `docs/gate-ledger.json` → root **`4e83f8c`**, void-src **`17f718b`**, passed **2026-12-27**. Ledger commit **`052016e`**. HANDOFF sync **`e9d1c10`**.
 
-**Working tree (2026-12-27 13:46):** root `main` = `origin/main` at `2e13937`. `void-src` HEAD `17f718b`, ahead of `syntiv/phase/00-cursor-void` by 1; do not push `syntiv`. Concurrent uncommitted edits appeared after the DEBUG push: `tests/contextUsage.test.ts`, `void-src` `contextUsage.ts`, `convertToLLMMessageService.ts`. Leave them for the owner. Untracked inherited rules/skills and Hermes scripts left untracked.
+**Working tree (2026-12-27 13:46):** root `main` = `origin/main` at `e9d1c10`. `void-src` HEAD `17f718b`, ahead of `syntiv/phase/00-cursor-void` by 1; do not push `syntiv`. Concurrent uncommitted edits appeared after the DEBUG push: `tests/contextUsage.test.ts`, `void-src` `contextUsage.ts`, `convertToLLMMessageService.ts`. Leave them for the owner. Untracked inherited rules/skills and Hermes scripts left untracked.
 
 ---
 
 ## Current handoff — 2026-12-27 13:46
 
-Owner said **debug**. This chat ran the step gate: two clean passes, ledger update, commits, push `origin`. Root is already `main`, so no merge. Local `main` = `origin/main` = `2e13937`. SITE secrets were not copied. Do not print secret values. `void-src` was not pushed to `syntiv`. Phase 2 was not started. A concurrent 13:40 handoff asked a later chat to finish debug; this chat completed that closeout.
+Owner said **debug**. This chat ran the step gate: two clean passes, ledger update, commits, push `origin`. Root is already `main`, so no merge. Local `main` = `origin/main` = `e9d1c10`. SITE secrets were not copied. Do not print secret values. `void-src` was not pushed to `syntiv`. Phase 2 was not started. A concurrent 13:40 handoff asked a later chat to finish debug; this chat completed that closeout.
 
 **Done**
 - Pass 1 full verify: `tests/*.test.ts` **156/156** (UsagePanel **2/2**). `gate-check.mjs` **PASS**. MCP Phase 1 required **7/7** (voicestudio 20, Squarespace 27, gemini-docs 2, figma 2, sketchfab 4, constant-contact 5, unlayer 14). `npm run buildreact` then `compile-client` **0 errors** at 13:43. `out/main.js` and `out/vs/platform/environment/node/userDataPath.js` exist after that compile. Compiled usage bundle has Provider, TTFT, and Total headers.
 - Pass 2, no edits: **156/156**, **GATE CHECK: PASS**, MCP **7/7**. Compile skipped on pass 2 per the full-verify table.
-- Commits: `void-src` `17f718b` on `phase/00-cursor-void`. Root `4e83f8c` DEBUG work. Root `052016e` ledger `4e83f8c` / `17f718b`. Root `2e13937` HANDOFF sync. Pushed `origin/main` `be69823..2e13937`.
+- Commits: `void-src` `17f718b` on `phase/00-cursor-void`. Root `4e83f8c` DEBUG work. Root `052016e` ledger `4e83f8c` / `17f718b`. Root `e9d1c10` HANDOFF sync. Pushed `origin/main` `be69823..e9d1c10`.
 - Inherited untracked rules/skills, `docs/CURSOR-RULES-SOURCES.md`, and Hermes scripts were left untracked.
 
 **Half done**
@@ -284,7 +284,7 @@ node ./node_modules/gulp/bin/gulp.js compile-client
 | Phase 0 | **Closed** |
 | Phase 1 in-app | **Passed** 2026-12-27 13:35 — MCP 7/7, live usage row, panel shows TTFT and total time |
 | Pre-launch Ollama + context meter | **Landed** `c830c8b` / `75f9905` |
-| Phase 1 DEBUG closeout | **Landed** `4e83f8c` / `17f718b`; ledger `052016e`; `origin/main` `2e13937` |
+| Phase 1 DEBUG closeout | **Landed** `4e83f8c` / `17f718b`; ledger `052016e`; `origin/main` `e9d1c10` |
 
 ---
 
@@ -322,4 +322,4 @@ node ./node_modules/gulp/bin/gulp.js compile-client
 | **2026-12-27 13:38** compaction handoff | Compaction at 93%. Same SHA and uncommitted tree. Owner asked what Phase 1 leftovers remain. Previous task stopped. Next chat waits for the owner. |
 | **2026-12-27 13:39** handoff chat | Restated 13:38. Git SHAs confirmed. Owner did not say **debug** or ask to finish Phase 1 leftovers. No leftover checks, Phase 2, commit, merge, or push. Waiting for the owner. |
 | **2026-12-27 13:40** handoff to finish | Owner asked to continue leftover debug and create a handoff to finish. Tests 156/156. gate-check PASS. Usage log still 1 Agent row. No two-pass debug closeout, ledger bump, commit, merge, or push. Next chat finishes authorized debug. |
-| **2026-12-27 13:45** DEBUG | Pass 1: buildreact + compile-client 0 errors; 156/156; GATE CHECK PASS; MCP 7/7. Pass 2: 156/156; GATE CHECK PASS; MCP 7/7. Commits `4e83f8c` / `17f718b`; ledger `052016e`; HANDOFF `2e13937`. Pushed `origin/main`. Did not push `syntiv`. |
+| **2026-12-27 13:45** DEBUG | Pass 1: buildreact + compile-client 0 errors; 156/156; GATE CHECK PASS; MCP 7/7. Pass 2: 156/156; GATE CHECK PASS; MCP 7/7. Commits `4e83f8c` / `17f718b`; ledger `052016e`; HANDOFF `e9d1c10`. Pushed `origin/main`. Did not push `syntiv`. |
