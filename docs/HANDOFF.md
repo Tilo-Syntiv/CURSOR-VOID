@@ -1,6 +1,6 @@
 # Handoff — Cursor Void
 
-**Updated:** 2026-12-26 22:13 (DEBUG closeout; root `c830c8b`; void-src `75f9905`; ledger bumped; MCP 13/13 still open)  
+**Updated:** 2026-12-26 22:14 (DEBUG closeout pushed; root `4e00fbf` = `origin/main`; void-src `75f9905` on `syntiv`; MCP 13/13 still open)  
 **Plan (only roadmap):** `docs/PLAN.md`  
 **Workspace:** `C:\Users\lazar\Downloads\Github\CURSOR-VOID`  
 
@@ -10,8 +10,8 @@
 
 | Repo | Branch | HEAD | Remote |
 |------|--------|------|--------|
-| Root `CURSOR-VOID/` | `main` | `c830c8b` | check `origin/main` before any push |
-| `void-src/` | `phase/00-cursor-void` | `75f9905` | check remote before any push |
+| Root `CURSOR-VOID/` | `main` | `4e00fbf` | `origin/main` matches `4e00fbf` |
+| `void-src/` | `phase/00-cursor-void` | `75f9905` | `syntiv/phase/00-cursor-void` matches; `origin` (`voideditor/void`) 403 deferred |
 
 **Ledger:** `docs/gate-ledger.json` → root **`c830c8b`**, void-src **`75f9905`**.
 
@@ -253,4 +253,4 @@ node ./node_modules/gulp/bin/gulp.js compile-client
 | **2026-12-26 20:21** context handoff | Stopped mid OAuth. Airtable login opened, no token. SITE keys not copied. Next: recompile mcpOAuth, finish OAuth/iClone, SidebarChat row, two clean passes |
 | **2026-12-26 22:01** continuation | mcpOAuth 4/4; compile-client 0 errors; MCP 7/13; tests 153/154; gate FAIL SidebarChat; iClone launched, 8766 down; OAuth not started |
 | **2026-12-26 22:07** MCP skipped | In-app Context Usage pass; tests 154/154 ×2; gate-check PASS ×2; uncommitted |
-| **2026-12-26 22:13** DEBUG | Pass 1: buildreact + compile-client 0 errors; 154/154; GATE CHECK PASS. Pass 2: 154/154; GATE CHECK PASS. Commits `c830c8b` / `75f9905`; ledger bumped. MCP 13/13 still open. |
+| **2026-12-26 22:13** DEBUG | Pass 1: buildreact + compile-client 0 errors; 154/154; GATE CHECK PASS. Pass 2: 154/154; GATE CHECK PASS. Commits `c830c8b` / `75f9905`; ledger bumped. Pushed root `4e00fbf` to `origin/main`; void-src `75f9905` to `syntiv`. MCP 13/13 still open. |
