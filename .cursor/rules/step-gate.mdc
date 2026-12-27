@@ -55,6 +55,7 @@ Editing the repo does **not** commit, merge, or push. See `git-manual-closeout.m
 | Check | Reason | Date | Notes |
 |-------|--------|------|-------|
 | `void-src` `git push origin` | `origin` is `voideditor/void`; 403 for this account | 2026-12-21 | Submodule commit `4a43ae0` is local; gitlink on `CURSOR-VOID` `main` points at it. Point `void-src` `origin` at owner fork to push. |
+| Phase 1 MCP listTools for slack, airtable, klaviyo, stripe, resend, mc-iclone8-mcp | Owner: do not add the other MCPs; close Phase 1 on the servers that already list tools | 2026-12-27 | Required Phase 1 set: voicestudio, Squarespace, gemini-docs, figma, sketchfab, constant-contact, unlayer. Do not copy SITE secrets. Do not start OAuth for the deferred servers unless the owner asks. |
 
 ## Filter Hero shop rules in this repo
 

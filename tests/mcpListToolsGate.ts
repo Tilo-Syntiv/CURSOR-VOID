@@ -1,5 +1,7 @@
-// PLAN §8 — list MCP tools for every server in ~/.cursor/mcp.json (gate check helper).
+// PLAN §8 — list MCP tools for the Phase 1 required servers in ~/.cursor/mcp.json.
 // Does not print env values or secrets.
+// Owner 2026-12-27: Phase 1 closes on the servers that already list tools.
+// Deferred: slack, airtable, klaviyo, stripe, resend, mc-iclone8-mcp.
 //
 //   node --experimental-strip-types tests/mcpListToolsGate.ts
 //   node --experimental-strip-types tests/mcpListToolsGate.ts --config-only
@@ -18,6 +20,8 @@ import { spawn } from 'node:child_process';
 const CONFIG_ONLY = process.argv.includes('--config-only');
 const MCP_PATH = join(homedir(), '.cursor', 'mcp.json');
 const TIMEOUT_MS = process.argv.includes('--oauth') ? 200_000 : 45_000;
+const PHASE1_REQUIRED = ['voicestudio', 'Squarespace', 'gemini-docs', 'figma', 'sketchfab', 'constant-contact', 'unlayer'];
+const PHASE1_DEFERRED = ['slack', 'airtable', 'klaviyo', 'stripe', 'resend', 'mc-iclone8-mcp'];
 
 function interpolate<T>(value: T, ctx: { userHome: string }): T {
 	if (typeof value === 'string') {
@@ -162,16 +166,27 @@ async function main() {
 	}
 
 	let passed = 0;
+	let requiredPassed = 0;
 	for (const name of names) {
 		const entry = interpolate(cfg.mcpServers[name], ctx);
 		const result = await listToolsForServer(name, entry);
-		console.log(`${result.ok ? 'PASS' : 'FAIL'}\t${name}\t${result.detail}`);
+		const deferred = PHASE1_DEFERRED.includes(name);
+		const label = result.ok ? 'PASS' : deferred ? 'DEFER' : 'FAIL';
+		console.log(`${label}\t${name}\t${result.detail}`);
 		if (result.ok) {
 			passed++;
+			if (PHASE1_REQUIRED.includes(name)) {
+				requiredPassed++;
+			}
 		}
 	}
+	const missingRequired = PHASE1_REQUIRED.filter(name => !names.includes(name));
+	if (missingRequired.length) {
+		console.log(`MISSING required Phase 1 servers: ${missingRequired.join(', ')}`);
+	}
 	console.log(`\n${passed}/${names.length} servers listed tools`);
-	process.exit(passed === names.length ? 0 : 1);
+	console.log(`Phase 1 required: ${requiredPassed}/${PHASE1_REQUIRED.length}`);
+	process.exit(requiredPassed === PHASE1_REQUIRED.length && missingRequired.length === 0 ? 0 : 1);
 }
 
 main().catch(e => {

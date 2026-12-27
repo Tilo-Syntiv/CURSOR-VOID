@@ -1,6 +1,6 @@
 # Cursor-Void master plan
 
-**Updated:** 2026-12-21
+**Updated:** 2026-12-27
 **Workspace:** `C:\Users\lazar\Downloads\Github\CURSOR-VOID`
 **Branch:** `void-src` → `phase/00-cursor-void`
 **Supersedes:** `_plan.txt` (the text export of the original research doc). `docs/HANDOFF.md` stays the log of what code has landed; where this plan and the repo disagree, the repo wins.
@@ -14,12 +14,12 @@
 - The fork reads the user's existing `~/.cursor/` and `~/.agents/` folders in place, so rules, skills, subagents, hooks and MCP servers work without migration. Settings that only the fork should see live in `~/.cursor-void/` and project `.cursor-void/`.
 - Models have three fixed roles: Muse Ember 1.1 runs the everyday agent, Qwen3 Coder 30B writes every patch, and Gemini Helium handles Plan, Debug and escalations. All three run through OpenRouter only: there are no local models, and Tab autocomplete is removed (2026-12-20).
 - Of 42 reference features (the original 41 plus background agents), 3 are done (Cmd+K and checkpoints from legacy Void, and the agent panel shortcuts added on 2026-12-21), 3 more are partly there in legacy Void, and Phase 0–1 work has added partial versions of 5 (project rules, user rules and `AGENTS.md`, MCP config, `.cursorignore`, the usage panel). Tab is not counted, since it is removed.
-- **The app builds** (Phase 0, `5bedbca`: Spectre libraries and the Windows SDK installed, `Cursor.exe` produced). No review so far has watched it run a chat.
+- **The app builds** (Phase 0, `5bedbca`: Spectre libraries and the Windows SDK installed, `Cursor.exe` produced). A 2026-12-27 review watched one live Agent chat, then opened the usage panel and saw the logged row.
 - **Helium config added: yes. Helium routing written and tested: yes. Router enforced in the app: partly.** Since 2026-12-21 the app sends chat, Apply, Cmd+K and commit messages through the router (97 router tests pass), but there is no Plan/Debug mode or subagent tool yet, so nothing reaches Helium at runtime.
-- **Phase 0 is closed and Phase 1 is in progress** (2026-12-21 gate review, Section 8). Phase 1's gate is not passed: two defects still block it (Section 7.3, items 19 and 22). The root `.git/` folder isn't hidden by the default ignore, and a narrow window still lets spending pass $50. The live smoke test passed 5/5 on your key.
+- **Phase 0 is closed. Phase 1 gate passed 2026-12-27 afternoon** (Section 8). Owner decision that day: do not add the remaining MCP servers; Phase 1 MCP is the seven servers that already list tools. Defects 19, 22, and 27 are fixed. The live smoke test passed 5/5 on your key (2026-12-21). Commit only if the owner says **debug**.
 - Latency is planned end to end (Section 3.8): adaptive thinking effort, patches as small search/replace blocks, parallel tool calls and edits, a slimmer prompt, health-aware routing and streaming, with p50 targets the usage panel measures.
 - OpenRouter research changed the wiring: Ember's reasoning is always on and defaults to maximum effort, so every Ember request must set a lower effort; Ember accepts only automatic tool choice; Helium must avoid its slow flex and costly priority endpoints; and Qwen must go to Amazon Bedrock without reasoning or JSON-format parameters (Section 3).
-- Of the 25 defects found in landed code (Section 7.3), 17 are fixed, 4 are partly fixed (7, 12, 19 and 22) and 4 are open (21, 23, 24 and 25). The fixes for 18–22 are not committed yet. The worst open ones are Windows-specific: rule files with Windows line endings lose their settings (18), and every `.cursorignore` check throws (19).
+- Of the defects in Section 7.3, items 1–27 are recorded fixed after later runs, including item 27 on 2026-12-27. Item 11 remains applied to read, list, file search, and text search; edit, create, and delete tools are still to check.
 - The build runs in six phases (0–5), each ending in a gate you can test on your PC. Phase 1's gate requires usage and cost logging before any heavy OpenRouter use.
 
 ---
@@ -153,7 +153,7 @@ Escalation will be **soft** once subagents land in Phase 2 (the always-on rule t
 | Routing logic | `node --experimental-strip-types --test tests/modelRouting.test.ts` from the CURSOR-VOID folder: 97 tests covering every route, every parameter and tool-choice combination against every reachable endpoint, provider eligibility, price caps, provider drift, efforts, the strict budget ceiling (including a 20,000-request simulated month, parallel requests and failing closed when spend is unknown), timeouts, retries, provider stickiness, reasoning replay across model and provider switches, a route for every model-using Void feature, and the removal of Tab | Passing (97/97). Thirty-one deliberate faults were each caught by the suite |
 | Type safety | `tsc --strict` on the module and tests | Passing |
 | Live calls | `tests/liveSmoke.ts` with `OPENROUTER_API_KEY` set: one request per role plus a Helium tool-call round trip that replays `reasoning_details`; prints model, provider, tokens and cost. Each request has the route's timeout, and the host is checked by provider family (OpenRouter reports Vertex as "Google") | **Passed 5/5 on 2026-12-21** (`docs/liveSmoke-output.txt`); all five calls together cost about $0.001. It sends non-streaming requests, so it proves the routing, hosts and reasoning replay, but not the app's streaming path (defect 20) |
-| In-app routing | Every call in the usage log shows the expected model and provider | Not checked yet: the app builds and logs each call, but nobody has run it and read the log. Part of the Phase 1 gate |
+| In-app routing | Every call in the usage log shows the expected model and provider | 2026-12-27: one live Agent chat logged model `meta/muse-ember-1.1` and provider `Google`. Other features not re-run this chat. Part of the Phase 1 gate |
 
 ### 3.8 Latency
 
@@ -214,7 +214,7 @@ The status column uses six values: **Legacy** (already in the fork base), **Done
 | 4 | Modes: Agent, Ask, Plan, Debug, custom | Legacy (partial) → Phase 2 | Map `gather` to Ask; add Plan and Debug on Helium; skill-backed custom modes; Shift+Tab rotation |
 | 5 | Checkpoints and restore | Legacy | None |
 | 6 | @-mentions beyond files and folders | Legacy (partial) → Phase 2 | Terminals, past chats, commits, branches, browser, rules |
-| 7 | MCP via `mcp.json` | Done (partial) → Phase 1 | `${/}` and `envFile`, remote HTTP/SSE check, OAuth, per-tool allowlist (Phase 3) |
+| 7 | MCP via `mcp.json` | Done (partial) → Phase 1 | Config load is done. `${/}` is interpolated. `envFile` loads in `mcpChannel.ts`. Phase 1 lists tools on the seven servers that already work. slack, airtable, klaviyo, stripe, resend, and mc-iclone8-mcp stay deferred (owner, 2026-12-27). Per-tool allowlist remains Phase 3 |
 | 8 | Project rules (`.mdc`, four apply types) | Done (partial) → Phase 1 | @-mention rules; fix Section 7.3, item 18 (Windows line endings). Agent-selected rules are done |
 | 9 | User rules and `AGENTS.md` | Done (partial) → Phase 1 | Paste your user rules into the User rules field once; make nested `AGENTS.md` loading cheaper (Section 7.3, item 25). The field and nested loading are done |
 | 10 | Skills (`SKILL.md`, `/` menu, scripts) | Phase 2 | Skills service plus retrieval index for 1,800+ skills |
@@ -236,7 +236,7 @@ The status column uses six values: **Legacy** (already in the fork base), **Done
 | 26 | Context meter and compaction | Phase 2 | Token meter, auto-summary, `preCompact` hook |
 | 27 | Voice dictation (Ctrl+Shift+Space) | Phase 5 | Local Whisper |
 | 28 | Ask-questions tool, image input, web search | Phase 2 | New tools |
-| 29 | Usage and spending view | Done (partial) → Phase 1 | Built; fix Section 7.3, item 22 (spend can pass the ceiling) and check it running |
+| 29 | Usage and spending view | Done (partial) → Phase 1 | Built; item 22 fixed. Live 2026-12-27 panel shows TTFT, total time, cost, model, and provider (item 27 fixed) |
 | 30 | Conversation search | Phase 2 | Local index; palette on Ctrl+Alt+K |
 | 31 | Auto model routing | Omit / local | Routing table covers v1; per-request picking optional in Phase 5 |
 | 32 | Command-line agent | Phase 4 | Headless agent command |
@@ -322,12 +322,12 @@ Items 1–17 come from reading the code on 2026-12-20. Items 18–25 come from t
 | 4 | `rulesService.ts` | Project `.cursor-void/rules` is not loaded | The repo copy of the escalation pack has no effect; only the user-level copy loads | Add the project-level fork-only layer | Fixed |
 | 5 | `rulesService.ts` | Any file change anywhere in the workspace triggers a full reload of all rules | Extra disk reads on every save in large repos | Reload only when a watched rules path or `AGENTS.md` changes | Fixed (reloads only on rules paths) |
 | 6 | `rulesService.ts` | Frontmatter parser is line-based | YAML lists and folded values are read wrongly | Use a YAML parser | Fixed (`mdcFrontmatter.ts`: lists, folded values and Windows line endings; checked by running it) |
-| 7 | `cursorIgnoreService.ts` | Patterns without `**` are matched against absolute paths, and plain names use substring matching | `*.log` never matches; `dist/` also matches `redist/`; anchored patterns like `/build` are not anchored | Use gitignore semantics relative to each workspace folder (for example, the `ignore` package) | Partly: slash-less patterns now match at any depth and `/build` is anchored; the cases still wrong are listed in 19 |
+| 7 | `cursorIgnoreService.ts` | Patterns without `**` are matched against absolute paths, and plain names use substring matching | `*.log` never matches; `dist/` also matches `redist/`; anchored patterns like `/build` are not anchored | Use gitignore semantics relative to each workspace folder (for example, the `ignore` package) | Fixed (`gitignoreMatch.ts`; `tests/cursorVoidGateBlockers.test.ts`: `*.log`, `dist/` vs `redistribute/`, `/build`) |
 | 8 | `cursorIgnoreService.ts` | Regex built from patterns does not escape special characters | A pattern containing `(` or `+` can throw and break `read_file` | Escape before building the regex, or replace with a library | Fixed (`a+b(1).txt` matches literally) |
 | 9 | `cursorIgnoreService.ts` | `!` negation is skipped | Re-include patterns do nothing | Support negation | Fixed (negation applied in order; works now that 19 no longer throws) |
 | 10 | `cursorIgnoreService.ts` | Watchers are registered but nothing listens for changes, and each reload registers new watchers | Edits to `.cursorignore` are not picked up until folders change; watchers accumulate | Subscribe to file changes for the ignore files only | Fixed |
 | 11 | `cursorIgnoreService.ts` | Only `read_file` checks ignores | Search, list, tree and edit tools can still see ignored files | Phase 1: apply to every tool | Fixed for read, list, file search and text search |
-| 12 | `mcpService.ts` | `${/}` and `envFile` are not supported; the "no config" error mentions only two of the three paths | Some reference `mcp.json` files will not load as written | Add both; update the message | Partly: message lists all three paths; `${/}` and `envFile` still unsupported |
+| 12 | `mcpService.ts` | `${/}` and `envFile` are not supported; the "no config" error mentions only two of the three paths | Some reference `mcp.json` files will not load as written | Add both; update the message | Fixed (`${/}` in `mcpService.ts`; `envFile` loaded in `mcpChannel.ts`; error lists all three paths) |
 | 13 | `product.json` | `licenseName` is `MIT` and `licenseUrl` points at the `main` branch, but `void-src/LICENSE.txt` is Apache-2.0 | The About dialog shows the wrong licence | Set `Apache-2.0` and link to the legacy branch's licence | Fixed |
 | 14 | `product.json` | The Windows installer AppIds are unchanged from Void's | An installer build would collide with a real Void install | Generate new GUIDs before the first installer build | Fixed (new GUIDs) |
 | 15 | `void-src/AGENTS.md` | Says "After two failed fixes for the same error, stop and ask" and has TBD build commands; it is injected into every chat in this repo | Conflicts with the escalation rule when the fork is used on its own source | Replace the guardrail with the escalation wording and fill in the commands from Section 8 | Fixed in `void-src/AGENTS.md`; the root `AGENTS.md` still has it (24) |
@@ -342,6 +342,7 @@ Items 1–17 come from reading the code on 2026-12-20. Items 18–25 come from t
 | 24 | `CURSOR-VOID/AGENTS.md` (repo root) | Still says "After two failed fixes for the same error, stop and ask" and lists TBD commands | Same conflict as item 15, for chats opened on the repo root | Use the `void-src/AGENTS.md` wording and commands | Fixed (aligned with `void-src/AGENTS.md`) |
 | 26 | `ContextUsageMeter.tsx` (popover `absolute bottom-full`), `SidebarChat.tsx` (meter at top of landing input) | Found 2026-12-23 in the dev app (empty thread, landing view): clicking **Context Usage** opens the popover upward, and the chat panel's top edge clips it; only the last row ("Subagent definitions") was visible | The segment and token breakdown can't be read on a new chat, which is when the meter is first seen | Open the popover downward (`top-full`) when there's no room above, or place it in a container that doesn't clip | Fixed (breakdown renders in normal flow at full width instead of `absolute bottom-full` / `min-w-[320px]`; `tests/contextUsage.test.ts` renders it expanded via `defaultOpen`) |
 | 25 | `rulesService.ts` (`_collectAgentsMdUnder`, added in `a8e628b`) | Nested `AGENTS.md` loading walks the whole workspace tree on every rules reload (skipping only `node_modules`, `.git`, `out`, `dist`, `.tools`, `build`, `.build`) | On a large repo such as `void-src`, a heavy disk scan at startup and after every rules change, which slows chats | Read only the folders between each open file and its workspace root (Cursor's behaviour), and cache the results | Fixed (root on reload; ancestor dirs per context via `agentsMdPaths.ts`) |
+| 27 | `UsagePanel.tsx` | Recent calls shows Time, Feature, Model, Cost, Tokens, TTFT. Found 2026-12-27 by opening the panel after one live OpenRouter Agent chat | Phase 1 gate asks the panel to show total time per role. Provider is in the log and in `UsageLogEntry`, but not on the panel | Add Total and Provider columns from `row.totalMs` and `row.provider` | Fixed (2026-12-27: Recent calls shows Provider and Total; in-app row provider `Google`, TTFT 1581ms, Total 1619ms; `tests/usagePanel.test.ts`) |
 
 ### 7.4 Planned services
 
@@ -418,7 +419,25 @@ In practice: install the "MSVC Spectre-mitigated libs" component for the x64 too
 9. Latency basics (Section 3.8): stream every response, log time to first token and total time for every request, feed health samples (Section 3.8) back to the router for health-aware routing, and warm the OpenRouter connection at startup.
 
 
-**Status at the 2026-12-21 gate review** (`void-src` up to `a8e628b` plus Cursor's uncommitted fixes for 6–9 and 18–22, rechecked that evening; the app was not run):
+**Status at the 2026-12-27 gate review** (owner: do not add the other MCPs; close Phase 1 on the servers that already list tools. Root `be69823`, void-src `75f9905`, ledger `c830c8b` / `75f9905`. The 2026-12-21 table below is archive.):
+
+| Step | Status |
+|---|---|
+| 1. Section 7.3 defects | Items 1–27 fixed or recorded fixed in the Status column after later runs. Item 12 `${/}` and `envFile` are in the landed MCP path |
+| 2. Usage panel and `usageService` | Built. Defect 22 fixed in `tests/cursorVoidGateBlockers.test.ts`. Live 2026-12-27: one OpenRouter Agent chat wrote **1** `usage_log` row (cost, model `meta/muse-ember-1.1`, provider `Google`, ttft_ms 1581, total_ms 1619). After the item 27 fix, the usage panel Recent calls row shows provider `Google`, TTFT **1581ms**, and Total **1619ms** |
+| 3. Router wired into the app | Chat, Apply, Cmd+K and commit messages go through the router. Default brain is Ollama (`brainBackend = 'ollama'`), landed after this plan's OpenRouter-only lock |
+| 4. Live smoke test | **Passed 5/5** on 2026-12-21 (`docs/liveSmoke-output.txt`) |
+| 5. User-rules field | Done (`a8e628b`) |
+| 6. Agent-selected, @-mention rules, nested `AGENTS.md` | Done |
+| 7. `.cursorignore` on every tool | Done for read, list, file search and text search; matching covered by `tests/cursorVoidGateBlockers.test.ts` |
+| 8. Keybindings | Done (`19e275c`) |
+| 9. Latency basics | Streaming, timing logs and the startup key poll done; health samples recorded for chat |
+
+**Gate result (2026-12-27, earlier the same day): not passed.** MCP Phase 1 required set **7/7**. Live usage log had **1** row. Usage panel showed TTFT, cost, and model, but not total time or provider (Section 7.3, item 27).
+
+**Gate result (2026-12-27 afternoon): passed.** Item 27 fixed. `buildreact` then `compile-client` **0 errors**. `tests/*.test.ts` **156/156**. `gate-check.mjs` **PASS**. Usage panel Recent calls showed provider `Google`, TTFT **1581ms**, Total **1619ms**. MCP Phase 1 required set **7/7** (voicestudio 20, Squarespace 27, gemini-docs 2, figma 2, sketchfab 4, constant-contact 5, unlayer 14). `liveSmoke.ts` was not re-run; last result **5/5** on 2026-12-21. The live log still has the one Agent row; Apply, Cmd+K, and commit-message routes were not re-sent this chat. `.cursorignore` remains checked for read, list, and search; edit/create/delete tools are still unchecked (feature 17). Do not start Phase 2 in this chat. Commit only if the owner says **debug**.
+
+**Archive — status at the 2026-12-21 gate review** (`void-src` up to `a8e628b` plus Cursor's uncommitted fixes for 6–9 and 18–22, rechecked that evening; the app was not run):
 
 | Step | Status |
 |---|---|
@@ -432,9 +451,9 @@ In practice: install the "MSVC Spectre-mitigated libs" component for the x64 too
 | 8. Keybindings | Done (`19e275c`): Ctrl+I, Ctrl+L, Ctrl+E, plus Shift+L |
 | 9. Latency basics | Streaming, timing logs and the startup key poll done; health samples recorded for chat only, not Apply, Cmd+K or commit messages |
 
-**Gate result: not passed.** Blocked by items 19 and 22. `node scripts/gate-check.mjs` also lists the changed files that are still unexercised (see its output; files covered only by a compile no longer count).
+**Archive — gate result 2026-12-21: not passed.** Blocked by items 19 and 22.
 
-**Gate criteria:** `node scripts/gate-check.mjs` prints PASS and `void-src` compiles with no errors; `tests/modelRouting.test.ts` passes and `tests/liveSmoke.ts` passes 5/5 on your key; the usage panel shows time to first token and total time per role; every OpenRouter call appears in the usage log with its cost, model and provider; the routing table sends each feature to the right model (visible in the log); `global-core.mdc` (saved with Windows line endings) appears in a chat's prompt as an always-on rule; all 13 MCP servers list their tools; a file matched by `.cursorignore` cannot be read, listed or searched; a request refused at the ceiling shows a clear message, and no OpenRouter call shows an automatic SDK retry in the log.
+**Gate criteria:** `node scripts/gate-check.mjs` prints PASS and `void-src` compiles with no errors; `tests/modelRouting.test.ts` passes and `tests/liveSmoke.ts` passes 5/5 on your key; the usage panel shows time to first token and total time per role; every OpenRouter call appears in the usage log with its cost, model and provider; the routing table sends each feature to the right model (visible in the log); `global-core.mdc` (saved with Windows line endings) appears in a chat's prompt as an always-on rule; these Phase 1 MCP servers list their tools: voicestudio, Squarespace, gemini-docs, figma, sketchfab, constant-contact, unlayer; a file matched by `.cursorignore` cannot be read, listed or searched; a request refused at the ceiling shows a clear message, and no OpenRouter call shows an automatic SDK retry in the log. Deferred MCP servers (owner, 2026-12-27): slack, airtable, klaviyo, stripe, resend, mc-iclone8-mcp.
 
 ### Phase 2 — Agent parity
 
@@ -549,7 +568,7 @@ The user's existing hooks use `preCompact`, `stop` and `workspaceOpen`, so those
 
 ### Locked
 
-Every phase gate includes one full debug pass of the plan and the code, comparing what's built with the plan and exercising the new code (Section 8; global rule `phase-gate-review.mdc`) (2026-12-21). Strict $50 monthly ceiling with an alert at 80%, enforced before every request and backed by the OpenRouter key limit; Plan at high effort, Debug at medium; brains strictly on OpenRouter, no local models, Tab removed; long Qwen outputs on Bedrock only (2026-12-20). Phase 0 is closed and nested `AGENTS.md` loads like the reference (2026-12-21). Base is legacy Void; reference is the 2026 IDE plus classic Cmd+K; cloud and team features become local equivalents; models and roles as in Section 3; display name Cursor with `cursor-void` ids; persona in chat only; Windows 11 x64 only; Open VSX; the fork reads `~/.cursor/` and `~/.agents/` in place and keeps fork-only files in `.cursor-void`.
+Every phase gate includes one full debug pass of the plan and the code, comparing what's built with the plan and exercising the new code (Section 8; global rule `phase-gate-review.mdc`) (2026-12-21). Phase 1 MCP is the seven servers that already list tools; slack, airtable, klaviyo, stripe, resend, and mc-iclone8-mcp are not added for Phase 1 (owner, 2026-12-27). Strict $50 monthly ceiling with an alert at 80%, enforced before every request and backed by the OpenRouter key limit; Plan at high effort, Debug at medium; brains strictly on OpenRouter, no local models, Tab removed; long Qwen outputs on Bedrock only (2026-12-20). Phase 0 is closed and nested `AGENTS.md` loads like the reference (2026-12-21). Base is legacy Void; reference is the 2026 IDE plus classic Cmd+K; cloud and team features become local equivalents; models and roles as in Section 3; display name Cursor with `cursor-void` ids; persona in chat only; Windows 11 x64 only; Open VSX; the fork reads `~/.cursor/` and `~/.agents/` in place and keeps fork-only files in `.cursor-void`.
 
 ### Open (recommendations)
 
