@@ -548,10 +548,11 @@ suite('latency and switching: no conflicts between models, router and client', (
 		for (const [vf, f] of Object.entries(voidFeatureToRoute)) { assert.ok(ROUTING_TABLE[f], vf); }
 		assert.equal(resolveRoute('commitMessage').effort, 'low');
 	});
-	test('Tab is gone: no tab feature, no Ollama, every route goes through OpenRouter', () => {
+	test('Tab is gone; production OpenRouter backend is default when brainBackend omitted', () => {
 		assert.ok(!('tab' in ROUTING_TABLE));
 		assert.throws(() => resolveRoute('tab' as Feature), /Unknown feature/);
 		for (const f of ALL_FEATURES) { assert.equal(resolveRoute(f).providerName, 'openRouter'); }
+		for (const f of ALL_FEATURES) { assert.equal(resolveRoute(f, { brainBackend: 'ollama' }).providerName, 'ollama'); }
 	});
 });
 

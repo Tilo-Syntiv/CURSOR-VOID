@@ -14,6 +14,7 @@ import { removeMCPToolNamePrefix } from '../void-src/src/vs/workbench/contrib/vo
 
 import { getErrorMessage, errorDetails } from '../void-src/out/vs/workbench/contrib/void/common/sendLLMMessageTypes.js';
 import { toolApprovalTypes } from '../void-src/out/vs/workbench/contrib/void/common/toolsServiceTypes.js';
+import { settingsProviderNamesForBrain } from '../void-src/src/vs/workbench/contrib/void/common/modelRouting.ts';
 import { cursorVoidSettingsProviderNames, modelSelectionsEqual, defaultGlobalSettings } from '../void-src/out/vs/workbench/contrib/void/common/voidSettingsTypes.js';
 import { isABuiltinToolName, availableTools, reParsedToolXMLString } from '../void-src/out/vs/workbench/contrib/void/common/prompt/prompts.js';
 import { ModelRoutingService } from '../void-src/out/vs/workbench/contrib/void/common/modelRoutingService.js';
@@ -85,6 +86,8 @@ suite('void-src/src/vs/workbench/contrib/void/common/toolsServiceTypes.ts', () =
 suite('void-src/src/vs/workbench/contrib/void/common/voidSettingsTypes.ts', () => {
 	test('OpenRouter-only provider list and model equality', () => {
 		assert.deepEqual([...cursorVoidSettingsProviderNames], ['openRouter']);
+		assert.deepEqual([...settingsProviderNamesForBrain('ollama')], ['ollama']);
+		assert.equal(defaultGlobalSettings.brainBackend, 'ollama');
 		assert.ok(modelSelectionsEqual(
 			{ providerName: 'openRouter', modelName: 'x' },
 			{ providerName: 'openRouter', modelName: 'x' },
@@ -106,14 +109,21 @@ suite('void-src/src/vs/workbench/contrib/void/common/prompt/prompts.ts', () => {
 suite('void-src/src/vs/workbench/contrib/void/common/modelRoutingService.ts', () => {
 	test('feature mapping for chat modes and Void features', async () => {
 		const usage = { getBudgetForRouting: async () => STRICT_BUDGET };
-		const svc = new ModelRoutingService(usage as never);
-		assert.equal(svc.featureForChatMode('agent'), 'agent');
-		assert.equal(svc.featureForChatMode('normal'), 'ask');
-		assert.equal(svc.featureForVoidFeature('Apply', null), 'apply');
-		assert.equal(svc.featureForVoidFeature('SCM', null), 'commitMessage');
-		const route = await svc.resolveForSend('ask');
-		assert.match(route.model, /ember/i);
-		assert.equal(svc.modelSelectionForRoute(route).providerName, 'openRouter');
+		const mkSvc = (brainBackend: 'ollama' | 'openrouter') =>
+			new ModelRoutingService(usage as never, { state: { globalSettings: { brainBackend } } } as never);
+		const svcOllama = mkSvc('ollama');
+		assert.equal(svcOllama.featureForChatMode('agent'), 'agent');
+		assert.equal(svcOllama.featureForChatMode('normal'), 'ask');
+		assert.equal(svcOllama.featureForVoidFeature('Apply', null), 'apply');
+		assert.equal(svcOllama.featureForVoidFeature('SCM', null), 'commitMessage');
+		const routeOllama = await svcOllama.resolveForSend('ask');
+		assert.equal(routeOllama.providerName, 'ollama');
+		assert.equal(svcOllama.modelSelectionForRoute(routeOllama).providerName, 'ollama');
+
+		const svcOr = mkSvc('openrouter');
+		const routeOr = await svcOr.resolveForSend('ask');
+		assert.match(routeOr.model, /ember/i);
+		assert.equal(svcOr.modelSelectionForRoute(routeOr).providerName, 'openRouter');
 	});
 });
 

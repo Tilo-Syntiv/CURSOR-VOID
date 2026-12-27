@@ -32,6 +32,28 @@ npm install
 
 `.cursor/rules` and `.cursor/skills` include copies from **[MISC](C:\Users\lazar\Downloads\Github\MISC)** (propagate + agent hygiene), **[Filter-Hero/SITE](C:\Users\lazar\Downloads\Github\SITE)** (shop — scoped, not for `void-src` work), **[JARVIS-FOREVER](C:\Users\lazar\Downloads\Github\JARVIS-FOREVER)** (escalation / persona), plus **`cursor-void-*`** rules native to this repo. Full index: [docs/CURSOR-RULES-SOURCES.md](docs/CURSOR-RULES-SOURCES.md).
 
+## Brain backend (pre-launch)
+
+**Default:** local **Ollama** (no OpenRouter spend while testing). Settings → **Brain** → switch to OpenRouter for production.
+
+| Role (router) | Default Ollama tag |
+|---------------|-------------------|
+| Agent / ask (Ember) | `qwen3.5:9b` |
+| Plan / debug (Helium) | `qwen3.5:9b` |
+| Apply / Cmd+K (Qwen) | `qwen2.5-coder:14b` |
+
+Keep the Ollama app's **Context length** at 64k or lower; the 262144 maximum spills these models onto the CPU on a 12 GB GPU.
+
+```powershell
+ollama pull qwen3.5:9b
+ollama pull qwen2.5-coder:14b
+# Optional overrides:
+$env:CURSOR_VOID_BRAIN = 'ollama'          # or openrouter
+$env:CURSOR_VOID_OLLAMA_EMBER = 'llama3.1'
+```
+
+Run router tests: `node --experimental-strip-types --test tests/brainBackend.test.ts tests/modelRouting.test.ts`
+
 ## Local Hermes (OpenRouter brains)
 
 Same Ember / Helium / Qwen routing as `modelRouting.ts`:
